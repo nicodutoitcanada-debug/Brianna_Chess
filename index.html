@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chess Training</title>
+<style>
+:root{
+  --bg:#242321;
+  --panel:#312e2b;
+  --panel2:#262522;
+  --panel3:#1f1e1b;
+  --text:#f4f2ee;
+  --muted:#b8b3aa;
+  --light:#eeeed2;
+  --dark:#769656;
+  --lightCoord:#769656;
+  --darkCoord:#eeeed2;
+  --accent:#81b64c;
+  --accent2:#9bcf60;
+  --danger:#e25555;
+  --warning:#f2c94c;
+  --border:rgba(255,255,255,.08);
+  --shadow:0 18px 50px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{touch-action:manipulation}
+.hidden{display:none!important}
+.app{width:min(1180px,100%);margin:0 auto;padding:18px}
+.view{min-height:calc(100vh - 36px)}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;margin-bottom:16px
+}
+.brand h1{font-size:26px;margin:0;letter-spacing:-.04em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.scorebox{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{
+  background:var(--panel);border:1px solid var(--border);border-radius:999px;
+  padding:8px 12px;font-size:13px;font-weight:850;white-space:nowrap
+}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:18px;
+  box-shadow:var(--shadow);padding:17px
+}
+.small-label{
+  color:var(--muted);font-size:11px;font-weight:900;text-transform:uppercase;
+  letter-spacing:.08em
+}
+.message{color:var(--muted);font-size:13px;line-height:1.5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  border:0;border-radius:11px;padding:10px 14px;background:#45423e;color:#fff;
+  font-weight:850;cursor:pointer
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.primary{background:var(--accent);color:#15200f}
+.btn.danger{background:var(--danger)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* HOME */
+.home-hero{
+  max-width:760px;margin:30px auto 18px;text-align:center
+}
+.home-hero h2{font-size:clamp(32px,6vw,56px);margin:0;letter-spacing:-.055em}
+.home-hero p{color:var(--muted);line-height:1.55;margin:12px auto 0;max-width:650px}
+
+.theme-card{max-width:760px;margin:0 auto 18px}
+.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:12px}
+.theme{
+  aspect-ratio:1/1;border-radius:12px;border:2px solid rgba(255,255,255,.1);
+  cursor:pointer;padding:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr
+}
+.theme span:nth-child(1),.theme span:nth-child(4){background:var(--tl)}
+.theme span:nth-child(2),.theme span:nth-child(3){background:var(--td)}
+.theme.active{outline:3px solid #fff}
+
+.trainers{
+  max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px
+}
+.trainer-card{
+  position:relative;overflow:hidden;cursor:pointer;min-height:190px;
+  display:flex;flex-direction:column;justify-content:space-between;transition:.14s ease
+}
+.trainer-card:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.trainer-card h3{font-size:24px;margin:7px 0 5px;letter-spacing:-.03em}
+.trainer-card p{margin:0;color:var(--muted);line-height:1.48}
+.trainer-icon{
+  width:54px;height:54px;border-radius:15px;background:rgba(129,182,76,.17);
+  display:flex;align-items:center;justify-content:center;font-size:29px
+}
+.trainer-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.mini-pill{
+  background:#201f1d;border:1px solid var(--border);border-radius:999px;
+  padding:6px 9px;font-size:11px;font-weight:850;color:#dcd8d1
+}
+.coming{opacity:.55;cursor:default}
+.coming:hover{transform:none;filter:none}
+
+/* SETTINGS */
+.settings-wrap{max-width:650px;margin:35px auto}
+.settings-wrap h2{font-size:34px;margin:0 0 7px;letter-spacing:-.045em}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}
+.field label{
+  display:block;color:var(--muted);font-size:11px;font-weight:900;
+  text-transform:uppercase;margin-bottom:6px
+}
+.field input{
+  width:100%;border:1px solid var(--border);background:#201f1d;color:#fff;
+  border-radius:11px;padding:11px
+}
+.number-control{
+  display:grid;
+  grid-template-columns:56px 1fr 56px;
+  gap:8px;
+  align-items:stretch;
+}
+.number-control input{
+  min-width:0;
+  min-height:56px;
+  text-align:center;
+  font-size:21px;
+  font-weight:900;
+  padding:8px;
+  -moz-appearance:textfield;
+}
+.number-control input::-webkit-outer-spin-button,
+.number-control input::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+.step-btn{
+  min-width:56px;
+  min-height:56px;
+  border:0;
+  border-radius:12px;
+  background:#4b4843;
+  color:#fff;
+  font-size:30px;
+  font-weight:900;
+  line-height:1;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.step-btn:active{transform:scale(.96);filter:brightness(1.15)}
+.turn-indicator{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-top:13px;
+  padding:12px 13px;
+  border-radius:13px;
+  background:#211f1d;
+  border:1px solid var(--border);
+}
+.turn-color-box{
+  width:56px;
+  height:56px;
+  flex:0 0 56px;
+  border-radius:7px;
+  background:#fff;
+  border:3px solid rgba(255,255,255,.9);
+  box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.turn-color-box.black{
+  background:#080808;
+  border-color:#fff;
+}
+.turn-move-text{
+  font-size:20px;
+  font-weight:950;
+  letter-spacing:.035em;
+  line-height:1.1;
+}
+.rulebox{
+  margin-top:15px;padding:13px;border-radius:12px;background:#211f1d;
+  color:#d8d3cb;font-size:13px;line-height:1.55
+}
+
+/* TRAINER */
+.main{
+  display:grid;grid-template-columns:minmax(340px,720px) minmax(270px,1fr);
+  gap:18px;align-items:start
+}
+.board-card{
+  background:#1d1c1a;border:1px solid var(--border);padding:9px;
+  border-radius:16px;box-shadow:var(--shadow)
+}
+.board-shell{
+  position:relative;width:100%;aspect-ratio:1/1;border-radius:5px;
+  overflow:hidden;background:#111
+}
+#board{
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  width:100%;height:100%
+}
+.sq{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;user-select:none;-webkit-user-select:none
+}
+.sq.light{background:var(--light)}
+.sq.dark{background:var(--dark)}
+.sq.selected{box-shadow:inset 0 0 0 5px rgba(246,246,105,.75)}
+.sq.last-from::before,.sq.last-to::before{
+  content:"";position:absolute;inset:0;background:rgba(246,246,105,.32);z-index:1
+}
+.coord{
+  position:absolute;z-index:5;font:bold clamp(11px,1.6vw,17px) Arial,sans-serif;
+  line-height:1;pointer-events:none
+}
+.coord.file{right:5px;bottom:4px}
+.coord.rank{left:5px;top:4px}
+.sq.light .coord{color:var(--lightCoord)}
+.sq.dark .coord{color:var(--darkCoord)}
+.piece{
+  position:relative;z-index:3;width:100%;height:100%;object-fit:contain;display:block;
+  padding:0;margin:0;pointer-events:none;-webkit-user-drag:none
+}
+.feedback{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:20;opacity:0;pointer-events:none;font-size:clamp(80px,18vw,170px);
+  font-weight:1000;text-shadow:0 6px 20px rgba(0,0,0,.35)
+}
+.feedback.correct{color:#b9f57e;animation:popCorrect .55s ease}
+.feedback.wrong{color:#ff7777;animation:popWrong .55s ease}
+@keyframes popCorrect{
+  0%{opacity:0;transform:scale(.55)}
+  35%{opacity:1;transform:scale(1.14)}
+  100%{opacity:0;transform:scale(1)}
+}
+@keyframes popWrong{
+  0%,100%{opacity:0;transform:translateX(0)}
+  20%{opacity:1;transform:translateX(-10px)}
+  40%{opacity:1;transform:translateX(10px)}
+  60%{opacity:1;transform:translateX(-7px)}
+  80%{opacity:1;transform:translateX(7px)}
+}
+.board-shell.correct-glow{animation:correctGlow .55s ease}
+.board-shell.wrong-glow{animation:wrongGlow .55s ease}
+@keyframes correctGlow{
+  0%,100%{box-shadow:none}
+  40%{box-shadow:inset 0 0 0 10px rgba(144,220,85,.8),0 0 30px rgba(144,220,85,.7)}
+}
+@keyframes wrongGlow{
+  0%,100%{box-shadow:none}
+  40%{box-shadow:inset 0 0 0 10px rgba(226,85,85,.78)}
+}
+.confetti{
+  position:absolute;width:8px;height:16px;border-radius:2px;z-index:21;
+  pointer-events:none;animation:confetti .65s ease-out forwards
+}
+@keyframes confetti{
+  from{opacity:1;transform:translate(0,0) rotate(0)}
+  to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}
+}
+.side{display:flex;flex-direction:column;gap:12px}
+.timer-wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.big-time{font-size:42px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.position-time{font-size:20px;font-weight:900}
+.progress{
+  margin-top:11px;height:10px;border-radius:999px;overflow:hidden;background:#1d1c1a
+}
+.progress>div{height:100%;width:100%;background:var(--accent);transform-origin:left}
+.lives{display:flex;gap:8px;margin-top:12px}
+.life{width:18px;height:18px;border-radius:50%;background:var(--danger);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.life.lost{background:#4b4742}
+.turn{margin-top:10px;font-weight:850;font-size:14px}
+.review-title{font-size:32px;font-weight:950;letter-spacing:-.045em}
+.review-note{
+  background:rgba(242,201,76,.1);border:1px solid rgba(242,201,76,.22);
+  color:#ffe8a6;border-radius:12px;padding:11px 12px;margin-top:10px;
+  font-size:13px;line-height:1.5
+}
+
+/* SUMMARY */
+.overlay{
+  position:fixed;inset:0;z-index:100;background:rgba(18,18,17,.9);
+  backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px
+}
+.modal{
+  width:min(580px,100%);background:var(--panel);border:1px solid var(--border);
+  border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)
+}
+.modal h2{margin:0 0 8px;font-size:30px;letter-spacing:-.04em}
+.modal p{color:var(--muted);line-height:1.5}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
+.summary{padding:14px 10px;background:#211f1d;border-radius:13px;text-align:center}
+.summary strong{display:block;font-size:27px}
+.summary span{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase}
+.highscore-new{
+  padding:10px 12px;border-radius:11px;background:rgba(129,182,76,.16);
+  color:#b9f57e;font-weight:900;margin:10px 0
+}
+
+.intro-screen{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255,215,130,.16) 0, rgba(255,215,130,0) 32%),
+    linear-gradient(180deg, #10131b 0%, #0c0f15 45%, #090b11 100%);
+  overflow:hidden;
+  opacity:1;
+  transition:opacity .65s ease, visibility .65s ease;
+}
+.intro-screen.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.intro-screen::before{
+  content:"";
+  position:absolute;
+  inset:-20%;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.08) 0, rgba(255,255,255,0) 52%);
+  animation:introGlow 4.5s ease-in-out infinite;
+}
+.intro-inner{
+  position:relative;
+  z-index:2;
+  width:min(88vw, 920px);
+  padding:20px;
+  text-align:center;
+}
+.intro-logo{
+  display:block;
+  width:100%;
+  max-width:820px;
+  margin:0 auto;
+  filter:drop-shadow(0 18px 60px rgba(0,0,0,.5));
+  transform:scale(.68);
+  opacity:0;
+  animation:introScaleIn 1.25s cubic-bezier(.18,.84,.24,1) .15s forwards;
+}
+.intro-hint{
+  margin-top:16px;
+  color:rgba(255,255,255,.82);
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  opacity:0;
+  animation:introHintIn .6s ease 1.6s forwards;
+}
+@keyframes introScaleIn{
+  0%{opacity:0;transform:scale(.68)}
+  58%{opacity:1;transform:scale(1.04)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes introHintIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:.92;transform:translateY(0)}
+}
+@keyframes introGlow{
+  0%,100%{transform:scale(1);opacity:.45}
+  50%{transform:scale(1.06);opacity:.8}
+}
+
+@media(max-width:850px){
+  .app{padding:10px}
+  .main{grid-template-columns:1fr;gap:12px}
+  .trainers{grid-template-columns:1fr}
+  .topbar{align-items:flex-start}
+}
+@media(max-width:520px){
+  .topbar{display:block}
+  .scorebox{justify-content:flex-start;margin-top:9px}
+  .themes{grid-template-columns:repeat(6,1fr)}
+  .settings-grid{grid-template-columns:1fr}
+  .big-time{font-size:36px}
+  .step-btn{min-height:60px}
+  .number-control input{min-height:60px}
+  .turn-color-box{width:60px;height:60px;flex-basis:60px}
+  .turn-move-text{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="intro-screen" id="introScreen" aria-label="Brianna intro screen">
+  <div class="intro-inner">
+    <img class="intro-logo" id="introLogo" src="intro.png" alt="Brianna chess intro logo">
+    <div class="intro-hint" id="introHint">Tap anywhere to begin</div>
+  </div>
+</div>
+<div class="app">
+
+  <!-- HOME -->
+  <section class="view" id="homeView">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Chess Training</h1>
+        <p>Short drills built around the exact things we want to improve.</p>
+      </div>
+      <div class="scorebox">
+        <div class="pill">Hanging Pieces High Score: <span id="homeHighScore">0</span></div>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <h2>What are we training today?</h2>
+      <p>Choose the board you like, then pick a training exercise.</p>
+    </div>
+
+    <div class="card theme-card">
+      <div class="small-label">Board color</div>
+      <div class="themes" id="themes"></div>
+    </div>
+
+    <div class="trainers">
+      <div class="card trainer-card" id="hangingTrainerCard">
+        <div>
+          <div class="trainer-icon">♟</div>
+          <h3>Hanging Pieces</h3>
+          <p>Train yourself to notice loose pieces immediately and take them before the opportunity disappears.</p>
+        </div>
+        <div class="trainer-meta">
+          <span class="mini-pill">39 positions</span>
+          <span class="mini-pill">3 lives</span>
+          <span class="mini-pill">Speed training</span>
+        </div>
+      </div>
+
+      <div class="card trainer-card coming">
+        <div>
+          <div class="trainer-icon">＋</div>
+          <h3>More trainers</h3>
+          <p>New exercises can be added here as we identify other patterns that need focused practice.</p>
+        </div>
+        <div class="trainer-meta"><span class="mini-pill">Coming next</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINER SETTINGS -->
+  <section class="view hidden" id="settingsView">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Hanging Pieces</h1>
+        <p>Choose how fast and how long the drill should run.</p>
+      </div>
+      <button class="btn" id="settingsHomeBtn">← Main Page</button>
+    </div>
+
+    <div class="card settings-wrap">
+      <h2>Training settings</h2>
+      <div class="message">These settings are remembered on this device.</div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label for="sessionMinutes">Exercise duration (minutes)</label>
+          <div class="number-control">
+            <button class="step-btn" type="button" data-target="sessionMinutes" data-delta="-0.5" aria-label="Decrease exercise duration">−</button>
+            <input id="sessionMinutes" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" value="3">
+            <button class="step-btn" type="button" data-target="sessionMinutes" data-delta="0.5" aria-label="Increase exercise duration">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="puzzleSeconds">Position display time (seconds)</label>
+          <div class="number-control">
+            <button class="step-btn" type="button" data-target="puzzleSeconds" data-delta="-0.5" aria-label="Decrease position display time">−</button>
+            <input id="puzzleSeconds" type="number" inputmode="decimal" min="1" max="15" step="0.5" value="5">
+            <button class="step-btn" type="button" data-target="puzzleSeconds" data-delta="0.5" aria-label="Increase position display time">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rulebox">
+        During the exercise, a wrong move or unanswered position costs one life. Three misses ends the session. Afterward, <strong>Review Mistakes has no timer at all</strong>, so you can stop and explain each position for as long as you want.
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="beginTrainerBtn">Start Hanging Pieces</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE TRAINER / REVIEW -->
+  <section class="view hidden" id="trainerView">
+    <div class="topbar">
+      <div class="brand">
+        <h1 id="trainerHeading">Hanging Pieces</h1>
+        <p id="trainerSubheading">See it. Take it.</p>
+      </div>
+      <div class="scorebox">
+        <div class="pill">Score: <span id="score">0</span></div>
+        <div class="pill">High score: <span id="highScore">0</span></div>
+        <div class="pill" id="modePill">Training</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="board-card">
+        <div class="board-shell" id="boardShell">
+          <div id="board"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card" id="trainingInfo">
+          <div class="timer-wrap">
+            <div>
+              <div class="small-label">Session</div>
+              <div class="big-time" id="sessionTime">3:00</div>
+            </div>
+            <div style="text-align:right">
+              <div class="small-label">This position</div>
+              <div class="position-time"><span id="positionTime">5.0</span>s</div>
+            </div>
+          </div>
+          <div class="progress"><div id="positionBar"></div></div>
+          <div class="lives" id="lives"></div>
+          <div class="turn-indicator" id="turnIndicator">
+            <div class="turn-color-box" id="turnColorBox"></div>
+            <div class="turn-move-text" id="turnMoveText">WHITE TO MOVE</div>
+          </div>
+          <div class="message" id="message">Find the hanging piece and capture it.</div>
+          <div class="btnrow">
+            <button class="btn" id="pauseBtn">Pause</button>
+            <button class="btn danger" id="endBtn">End Session</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="reviewInfo">
+          <div class="small-label">Review mode</div>
+          <div class="review-title">No timer</div>
+          <div class="review-note">
+            Take as long as you need. You can talk through the position together before making the move.
+          </div>
+          <div class="turn-indicator" id="reviewTurnIndicator">
+            <div class="turn-color-box" id="reviewTurnColorBox"></div>
+            <div class="turn-move-text" id="reviewTurnMoveText">WHITE TO MOVE</div>
+          </div>
+          <div class="message" id="reviewMessage">Solve the position again.</div>
+          <div class="btnrow">
+            <button class="btn" id="reviewHomeBtn">Main Page</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SUMMARY -->
+<div class="overlay hidden" id="summaryOverlay">
+  <div class="modal">
+    <h2 id="summaryTitle">Session complete</h2>
+    <div id="newHigh"></div>
+    <div class="summary-grid">
+      <div class="summary"><strong id="finalScore">0</strong><span>Correct</span></div>
+      <div class="summary"><strong id="finalMisses">0</strong><span>Missed</span></div>
+      <div class="summary"><strong id="finalAccuracy">0%</strong><span>Accuracy</span></div>
+    </div>
+    <p id="summaryMessage"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="againBtn">Try Again</button>
+      <button class="btn" id="reviewBtn">Review Mistakes</button>
+      <button class="btn" id="summaryHomeBtn">Main Page</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const FILES=["a","b","c","d","e","f","g","h"];
+  const PIECE_NAMES={P:"pawn",R:"rook",N:"knight",B:"bishop",Q:"queen",K:"king"};
+
+  const TACTICS=[
+    {type:"chess-tactic",version:1,fen:"rnbqkb1r/pp3ppp/4pn2/2ppP3/2PP4/2N5/PP3PPP/R1BQKBNR w - - 0 1",moves:["e5f6"]},
+    {type:"chess-tactic",version:1,fen:"rnbqkb1r/ppp1pppp/5n2/8/2pP4/4P3/PP3PPP/RNBQKBNR w - - 0 1",moves:["f1c4"]},
+    {type:"chess-tactic",version:1,fen:"rn1qkb1r/p1p2ppp/1p2pn2/5b2/2BPP3/1Q6/PP3PPP/RNB1K1NR b - - 0 1",moves:["e4f5"]},
+    {type:"chess-tactic",version:1,fen:"rn1qkb1r/p1p2ppp/1p6/3B1p2/3P2n1/1Q6/PP3PPP/RNB1K1NR w - - 0 1",moves:["d5a8"]},
+    {type:"chess-tactic",version:1,fen:"q3kb1r/p1p2ppp/1pn5/5p2/3P2n1/1Q3P2/PP2N1PP/RNB1K2R b - - 0 1",moves:["f3g4"]},
+
+    {type:"chess-tactic",version:1,fen:"rn1qkbnr/ppp2ppp/8/3p1b2/3P4/8/PPQ1PPPP/RNB1KBNR w - - 0 1",moves:["f5c2"],flip:true},
+    {type:"chess-tactic",version:1,fen:"rn1qk1nr/pp3pbp/6p1/2Pp4/8/NP3N2/P1b1PPPP/R1B1KB1R b - - 0 1",moves:["g7a1"],flip:true},
+    {type:"chess-tactic",version:1,fen:"rn1qk1nr/pp3p1p/6p1/2Pp2N1/8/NP6/PBb1PPPP/4KB1R w - - 0 1",moves:["d8g5"],flip:true},
+    {type:"chess-tactic",version:1,fen:"rn2k1nr/pp3p1p/6p1/2Pp2q1/8/NP6/P1b1PPPP/2B1KB1R b - - 0 1",moves:["g5c1"],flip:true},
+    {type:"chess-tactic",version:1,fen:"rn2k2r/pp3p1p/5np1/2Pp4/8/NP3P2/P1b1PKPP/2q2B1R w - - 0 1",moves:["c1a3"],flip:true},
+    {type:"chess-tactic",version:1,fen:"r3k2r/pp3p1p/2n2np1/2Pp4/8/qP1BPP2/P1b2KPP/7R b - - 0 1",moves:["c2d3"],flip:true},
+    {type:"chess-tactic",version:1,fen:"4r1k1/pp3p1p/6p1/3p4/2PP4/5P2/P4KPP/2q4R w - - 0 1",moves:["c1h1"],flip:true},
+    {type:"chess-tactic",version:1,fen:"6k1/pp3p1p/6p1/3p4/2PP4/5PK1/P6P/8 b - - 0 1",moves:["d5c4"],flip:true},
+
+    {type:"chess-tactic",version:1,fen:"rnbqkb1r/pppppppp/8/3n4/3PP3/8/PPP2PPP/RNBQKBNR w - - 0 1",moves:["e4d5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"rnb1kbnr/ppp1pppp/8/8/2q5/5N2/PPPP1PPP/RNBQKB1R w - - 0 1",moves:["f1c4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r4b1r/pppkpNpp/2n2n2/8/2B5/2N5/PPPP1PPP/R1BK3R b - - 0 1",moves:["f7h8"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"3r4/ppp2Npp/4kn2/2b5/1n3B2/2NP4/PPP2PPP/R2K3R w - - 0 1",moves:["f7d8"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"3k4/ppp3pp/8/2b5/8/3PB3/PPP2PPP/1K6 b - - 0 1",moves:["e3c5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/6pp/8/1p2K3/2P5/3P4/6PP/8 w - - 0 1",moves:["c4b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/7p/p7/1P2K3/8/3P4/6PP/8 b - - 0 1",moves:["b5a6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/1p6/P7/4K3/8/3P4/6PP/8 w - - 0 1",moves:["a6b7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4r3/6pp/p3k3/8/4n3/3K2P1/7P/2R5 b - - 0 1",moves:["d3e4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2r5/6pp/p3k3/8/4K3/6P1/7P/2R5 w - - 0 1",moves:["c1c8"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/1p1k2pp/p7/3K4/1P6/P5P1/1R2q2P/8 b - - 0 1",moves:["b2e2"],side:"w"},
+
+    {type:"chess-tactic",version:1,fen:"r1bqkb1r/pp3ppp/2nppn2/2p5/3P2B1/3QP3/PPP2PPP/RNB1K1NR w - - 0 1",moves:["f6g4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1bqkb1r/pp3ppp/2n1p3/2pp4/2QP2n1/4P3/PPP2PPP/RNB1K1NR b - - 0 1",moves:["d5c4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1b2rk1/pp2bppp/2n1p3/8/3pP1n1/2N2N2/PPP2PPP/R1B2RK1 w - - 0 1",moves:["d4c3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1br2k1/pp3ppp/2n1p3/8/4P1n1/1Pp2N2/PBP2PPP/R4RK1 b - - 0 1",moves:["c3b2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r2r2k1/p4p1p/4p1p1/1p3b2/8/1P3N2/PpP2PPP/R4RK1 w - - 0 1",moves:["b2a1q"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"6k1/p4p1p/4p1p1/1p3b2/8/1P3N1P/P1P2PPK/q4R2 b - - 0 1",moves:["a1f1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"6k1/p6p/6p1/8/2N5/7P/P1P3PK/5q2 w - - 0 1",moves:["f1c4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"6k1/7p/6p1/8/2p5/1PP4P/6PK/8 b - - 0 1",moves:["c4b3"],side:"b",flip:true},
+
+    {type:"chess-tactic",version:1,fen:"r1bqk2r/ppp1ppbp/3p1np1/4n1B1/2PP4/2N1P1P1/PP3P1P/R2QKB1R w - - 0 1",moves:["d4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"rnbqkb1r/ppp1pppp/8/8/2pPnB2/2N5/PP2PPPP/R2QKBNR w - - 0 1",moves:["c3e4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bqk2r/ppp2ppp/2n1pn2/8/2BP1B2/2b1PN2/PP3PPP/R2QK2R b - - 0 1",moves:["b2c3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bq1rk1/ppp2ppp/4pn2/4n3/2BP1B2/2P1PN2/P4PPP/R2Q1RK1 w - - 0 1",moves:["d4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2q1rk1/pppb1ppp/4pn2/4P3/2B2B2/2P1PN2/P1Q2PPP/R4RK1 b - - 0 1",moves:["e5f6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r4rk1/ppqb1p1p/4pPp1/8/5B2/2PBPN2/P1Q2PPP/R4RK1 w - - 0 1",moves:["f4c7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r4rk1/ppBb1p1p/4pPp1/4N3/8/2P1P3/P4PPP/R4RK1 b - - 0 1",moves:["e5d7"],side:"w"}
+  ];
+
+  const THEMES=[
+    {id:"green",light:"#eeeed2",dark:"#769656"},
+    {id:"blue",light:"#dee3e6",dark:"#6b8cae"},
+    {id:"purple",light:"#e8e0ec",dark:"#8b6aa8"},
+    {id:"rose",light:"#f4e1e5",dark:"#b97887"},
+    {id:"aqua",light:"#e0f0eb",dark:"#62a598"},
+    {id:"wood",light:"#ead8b4",dark:"#a8784f"}
+  ];
+
+  const $=id=>document.getElementById(id);
+
+  let state={
+    board:{},selected:null,current:null,currentIndex:-1,deck:[],
+    score:0,misses:0,missedTactics:[],
+    running:false,paused:false,reviewMode:false,reviewQueue:[],
+    sessionMs:180000,puzzleMs:5000,sessionRemaining:180000,puzzleRemaining:5000,
+    lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w"
+  };
+
+
+  function hideIntro(){
+    const intro=$("introScreen");
+    if(!intro || intro.classList.contains("hide")) return;
+    intro.classList.add("hide");
+    localStorage.setItem("chessTrainer.introSeen","1");
+  }
+
+  function startIntro(){
+    const intro=$("introScreen");
+    if(!intro) return;
+
+    // Hide automatically after the animation has had a moment to breathe,
+    // but still allow tap/click to skip immediately.
+    const autoHideMs=3200;
+    let autoTimer=setTimeout(hideIntro, autoHideMs);
+
+    const skip=()=>{
+      clearTimeout(autoTimer);
+      hideIntro();
+    };
+
+    intro.addEventListener("click", skip, {once:true});
+    intro.addEventListener("touchstart", skip, {once:true, passive:true});
+
+    window.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter" || e.key===" " || e.key==="Escape") skip();
+    }, {once:true});
+  }
+
+  function showView(id){
+    ["homeView","settingsView","trainerView"].forEach(v=>$(v).classList.toggle("hidden",v!==id));
+  }
+
+  function piecePath(code){
+    const folder=code[0]==="w"?"white":"black";
+    return `${folder}/${PIECE_NAMES[code[1]]}.png`;
+  }
+
+  function parseFen(fen){
+    const placement=fen.trim().split(/\s+/)[0];
+    const rows=placement.split("/");
+    const b={};
+    rows.forEach((row,ri)=>{
+      let fi=0;
+      for(const ch of row){
+        if(/\d/.test(ch)){fi+=parseInt(ch,10)}
+        else{
+          const color=ch===ch.toUpperCase()?"w":"b";
+          b[FILES[fi]+(8-ri)]=color+ch.toUpperCase();
+          fi++;
+        }
+      }
+    });
+    return b;
+  }
+
+  function inferSide(tactic,board){
+    if(tactic.side==="w" || tactic.side==="b") return tactic.side;
+    const from=(tactic.moves?.[0]||"").slice(0,2);
+    return board[from]?.[0] || (tactic.fen.split(/\s+/)[1]==="b"?"b":"w");
+  }
+
+  function updateTurnIndicator(side){
+    const isBlack=side==="b";
+    ["turnColorBox","reviewTurnColorBox"].forEach(id=>{
+      const el=$(id);
+      if(el) el.classList.toggle("black",isBlack);
+    });
+    const text=isBlack?"BLACK TO MOVE":"WHITE TO MOVE";
+    if($("turnMoveText")) $("turnMoveText").textContent=text;
+    if($("reviewTurnMoveText")) $("reviewTurnMoveText").textContent=text;
+  }
+
+  function renderBoard(){
+    $("board").innerHTML="";
+    const flipped=!!state.current?.flip;
+    const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
+    const displayFiles=flipped?[...FILES].reverse():FILES;
+    ranks.forEach((rank,ri)=>{
+      displayFiles.forEach((file,fi)=>{
+        const name=file+rank;
+        const sq=document.createElement("div");
+        sq.className=`sq ${(fi+ri)%2===0?"light":"dark"}`;
+        if(state.selected===name)sq.classList.add("selected");
+        if(state.lastMove?.from===name)sq.classList.add("last-from");
+        if(state.lastMove?.to===name)sq.classList.add("last-to");
+
+        const p=state.board[name];
+        if(p){
+          const img=document.createElement("img");
+          img.className="piece";
+          img.src=piecePath(p);
+          img.alt="";
+          img.draggable=true;
+          img.addEventListener("dragstart",e=>{
+            if(!state.running||state.paused||state.locked){e.preventDefault();return}
+            e.dataTransfer.setData("text/plain",name);
+            state.selected=name;
+          });
+          sq.appendChild(img);
+        }
+
+        if(ri===7){
+          const c=document.createElement("span");c.className="coord file";c.textContent=file;sq.appendChild(c)
+        }
+        if(fi===0){
+          const c=document.createElement("span");c.className="coord rank";c.textContent=rank;sq.appendChild(c)
+        }
+
+        sq.addEventListener("click",()=>handleSquare(name));
+        sq.addEventListener("dragover",e=>e.preventDefault());
+        sq.addEventListener("drop",e=>{
+          e.preventDefault();
+          const from=e.dataTransfer.getData("text/plain");
+          if(from)attemptMove(from,name);
+        });
+        $("board").appendChild(sq);
+      });
+    });
+  }
+
+  function handleSquare(sq){
+    if(!state.running||state.paused||state.locked)return;
+    const piece=state.board[sq];
+
+    if(!state.selected){
+      if(piece&&piece[0]===state.intendedSide){state.selected=sq;renderBoard()}
+      return;
+    }
+    if(sq===state.selected){state.selected=null;renderBoard();return}
+    if(piece&&piece[0]===state.intendedSide){state.selected=sq;renderBoard();return}
+    attemptMove(state.selected,sq);
+  }
+
+  function attemptMove(from,to){
+    if(!state.running||state.paused||state.locked)return;
+
+    // For this speed trainer, promotion is automatic.
+    // The player only has to make the move to the promotion square.
+    const fullAnswer=state.current.moves[0].toLowerCase();
+    const answer=fullAnswer.slice(0,4);
+    const promotion=fullAnswer.length>=5 ? fullAnswer[4] : "";
+    const attempt=(from+to).toLowerCase();
+    state.selected=null;
+
+    if(attempt===answer){
+      state.lastMove={from,to};
+
+      if(state.board[from]){
+        const movingPiece=state.board[from];
+
+        if(promotion && movingPiece[1]==="P"){
+          const promotionMap={q:"Q",r:"R",b:"B",n:"N"};
+          const promotedType=promotionMap[promotion] || "Q";
+          state.board[to]=movingPiece[0]+promotedType;
+        }else{
+          state.board[to]=movingPiece;
+        }
+
+        delete state.board[from];
+      }
+
+      renderBoard();
+      correct();
+    }else{
+      miss("Wrong move");
+    }
+  }
+
+  function shuffleArray(a){
+    const copy=[...a];
+    for(let i=copy.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]]=[copy[j],copy[i]];
+    }
+    return copy;
+  }
+
+  function tacticSide(index){
+    const tactic=TACTICS[index];
+    const board=parseFen(tactic.fen);
+    return inferSide(tactic,board);
+  }
+
+  function shuffledIndices(){
+    // A completely unconstrained shuffle can randomly create long runs
+    // of White or Black positions. For this trainer we want the order
+    // to FEEL mixed as well as be random, so:
+    //   1. White positions are shuffled.
+    //   2. Black positions are shuffled.
+    //   3. We randomly weave the two groups together.
+    //   4. Where both sides remain, no more than 2 of one side can appear
+    //      consecutively.
+    let white=shuffleArray(TACTICS.map((_,i)=>i).filter(i=>tacticSide(i)==="w"));
+    let black=shuffleArray(TACTICS.map((_,i)=>i).filter(i=>tacticSide(i)==="b"));
+
+    const result=[];
+    let lastSide=null;
+    let streak=0;
+
+    while(white.length || black.length){
+      let chosenSide;
+
+      if(!white.length){
+        chosenSide="b";
+      }else if(!black.length){
+        chosenSide="w";
+      }else if(streak>=2){
+        chosenSide=lastSide==="w" ? "b" : "w";
+      }else{
+        // Weighted randomness preserves the overall mix when the side counts
+        // are unequal, rather than mechanically alternating every puzzle.
+        const total=white.length+black.length;
+        chosenSide=Math.random() < white.length/total ? "w" : "b";
+      }
+
+      const pool=chosenSide==="w" ? white : black;
+      result.push(pool.pop());
+
+      if(chosenSide===lastSide){
+        streak++;
+      }else{
+        lastSide=chosenSide;
+        streak=1;
+      }
+    }
+
+    return result;
+  }
+
+  function nextTactic(){
+    if(!state.running)return;
+    state.locked=false;state.selected=null;state.lastMove=null;
+
+    if(state.reviewMode){
+      if(!state.reviewQueue.length){finishReview();return}
+      state.currentIndex=state.reviewQueue[0];
+    }else{
+      if(!state.deck.length)state.deck=shuffledIndices();
+      let n=state.deck.shift();
+      if(n===state.currentIndex&&TACTICS.length>1&&state.deck.length){
+        state.deck.push(n);n=state.deck.shift()
+      }
+      state.currentIndex=n;
+    }
+
+    state.current=TACTICS[state.currentIndex];
+    state.board=parseFen(state.current.fen);
+    state.intendedSide=inferSide(state.current,state.board);
+
+    if(!state.reviewMode)state.puzzleRemaining=state.puzzleMs;
+
+    updateTurnIndicator(state.intendedSide);
+
+    if(state.reviewMode){
+      $("reviewMessage").textContent=`Position ${TACTICS.length-state.reviewQueue.length+1 > 0 ? "" : ""}Take your time and solve it again.`;
+    }else{
+      $("message").textContent="Find the hanging piece and capture it.";
+    }
+    renderBoard();
+    updateTimers();
+  }
+
+  function correct(){
+    if(state.locked)return;
+    state.locked=true;
+    showFeedback(true);
+
+    if(state.reviewMode){
+      state.reviewQueue.shift();
+      setTimeout(nextTactic,560);
+    }else{
+      state.score++;
+      $("score").textContent=state.score;
+      setTimeout(nextTactic,560);
+    }
+  }
+
+  function miss(reason){
+    if(state.locked)return;
+    state.locked=true;
+    showFeedback(false);
+
+    if(state.reviewMode){
+      $("reviewMessage").textContent=`${reason}. No rush — look at it again and try once more.`;
+      setTimeout(()=>{
+        state.board=parseFen(state.current.fen);
+        state.selected=null;
+        state.lastMove=null;
+        state.locked=false;
+        renderBoard();
+      },650);
+      return;
+    }
+
+    state.misses++;
+    if(!state.missedTactics.includes(state.currentIndex))state.missedTactics.push(state.currentIndex);
+    renderLives();
+    $("message").textContent=`${reason}. ${3-state.misses} ${3-state.misses===1?"life":"lives"} left.`;
+
+    if(state.misses>=3)setTimeout(()=>endSession("Three misses"),650);
+    else setTimeout(nextTactic,650);
+  }
+
+  function showFeedback(ok){
+    const feedback=$("feedback"),shell=$("boardShell");
+    feedback.textContent=ok?"✓":"×";
+    shell.classList.remove("correct-glow","wrong-glow");
+    feedback.className="feedback";
+    void feedback.offsetWidth;
+    feedback.className=`feedback ${ok?"correct":"wrong"}`;
+    shell.classList.add(ok?"correct-glow":"wrong-glow");
+    if(ok)confetti();
+    setTimeout(()=>shell.classList.remove("correct-glow","wrong-glow"),600);
+  }
+
+  function confetti(){
+    const palette=["#b9f57e","#f2c94c","#fff","#81b64c","#77b7ff","#d68cff"];
+    for(let i=0;i<18;i++){
+      const c=document.createElement("div");
+      c.className="confetti";
+      c.style.left="50%";c.style.top="50%";c.style.background=palette[i%palette.length];
+      c.style.setProperty("--dx",`${Math.round(Math.random()*240-120)}px`);
+      c.style.setProperty("--dy",`${Math.round(-50-Math.random()*170)}px`);
+      c.style.setProperty("--rot",`${Math.round(Math.random()*720-360)}deg`);
+      $("boardShell").appendChild(c);
+      setTimeout(()=>c.remove(),700);
+    }
+  }
+
+  function renderLives(){
+    $("lives").innerHTML="";
+    for(let i=0;i<3;i++){
+      const d=document.createElement("div");
+      d.className="life"+(i<state.misses?" lost":"");
+      $("lives").appendChild(d);
+    }
+  }
+
+  function formatMs(ms){
+    const total=Math.max(0,Math.ceil(ms/1000));
+    return `${Math.floor(total/60)}:${String(total%60).padStart(2,"0")}`;
+  }
+
+  function updateTimers(){
+    if(state.reviewMode)return;
+    $("sessionTime").textContent=formatMs(state.sessionRemaining);
+    $("positionTime").textContent=Math.max(0,state.puzzleRemaining/1000).toFixed(1);
+    $("positionBar").style.transform=`scaleX(${Math.max(0,Math.min(1,state.puzzleRemaining/state.puzzleMs))})`;
+  }
+
+  function tick(now){
+    if(!state.running)return;
+    if(state.reviewMode)return; // REVIEW MODE HAS NO TIMER AT ALL
+
+    if(!state.lastTick)state.lastTick=now;
+    const dt=now-state.lastTick;
+    state.lastTick=now;
+
+    if(!state.paused&&!state.locked){
+      state.sessionRemaining-=dt;
+      state.puzzleRemaining-=dt;
+
+      if(state.sessionRemaining<=0){
+        updateTimers();
+        endSession("Time");
+        return;
+      }
+
+      if(state.puzzleRemaining<=0){
+        state.puzzleRemaining=0;
+        updateTimers();
+        miss("Time ran out");
+      }
+      updateTimers();
+    }
+    state.raf=requestAnimationFrame(tick);
+  }
+
+  function readSettings(){
+    const mins=Math.max(.5,Math.min(30,parseFloat($("sessionMinutes").value)||3));
+    const secs=Math.max(1,Math.min(15,parseFloat($("puzzleSeconds").value)||5));
+    $("sessionMinutes").value=mins;
+    $("puzzleSeconds").value=secs;
+    state.sessionMs=mins*60000;
+    state.puzzleMs=secs*1000;
+    localStorage.setItem("chessTrainer.hanging.sessionMinutes",mins);
+    localStorage.setItem("chessTrainer.hanging.puzzleSeconds",secs);
+  }
+
+  function startTraining(){
+    readSettings();
+    $("summaryOverlay").classList.add("hidden");
+    showView("trainerView");
+    $("trainingInfo").classList.remove("hidden");
+    $("reviewInfo").classList.add("hidden");
+    $("trainerHeading").textContent="Hanging Pieces";
+    $("trainerSubheading").textContent="See it. Take it.";
+    $("modePill").textContent="Training";
+
+    state.score=0;state.misses=0;state.missedTactics=[];
+    state.running=true;state.paused=false;state.reviewMode=false;
+    state.deck=shuffledIndices();state.currentIndex=-1;
+    state.sessionRemaining=state.sessionMs;state.puzzleRemaining=state.puzzleMs;
+    state.lastTick=performance.now();state.locked=false;
+
+    $("score").textContent="0";
+    $("pauseBtn").textContent="Pause";
+    renderLives();
+    nextTactic();
+    cancelAnimationFrame(state.raf);
+    state.raf=requestAnimationFrame(tick);
+  }
+
+  function endSession(reason="Ended"){
+    if(!state.running||state.reviewMode)return;
+    state.running=false;
+    cancelAnimationFrame(state.raf);
+
+    const oldHigh=parseInt(localStorage.getItem("chessTrainer.hanging.highScore")||"0",10);
+    const newHigh=state.score>oldHigh;
+    if(newHigh)localStorage.setItem("chessTrainer.hanging.highScore",String(state.score));
+    updateHighScore();
+
+    $("finalScore").textContent=state.score;
+    $("finalMisses").textContent=state.misses;
+    const attempts=state.score+state.misses;
+    $("finalAccuracy").textContent=attempts?Math.round(state.score/attempts*100)+"%":"0%";
+    $("summaryTitle").textContent=reason==="Time"?"Time!":reason==="Three misses"?"Three misses":"Session ended";
+    $("summaryMessage").textContent=state.missedTactics.length
+      ? `${state.missedTactics.length} missed position${state.missedTactics.length===1?" is":"s are"} ready to review with no timer.`
+      : "Excellent — there are no missed positions to review.";
+    $("reviewBtn").disabled=!state.missedTactics.length;
+    $("newHigh").innerHTML=newHigh?`<div class="highscore-new">★ New high score: ${state.score}</div>`:"";
+    $("summaryOverlay").classList.remove("hidden");
+  }
+
+  function startReview(){
+    if(!state.missedTactics.length)return;
+    $("summaryOverlay").classList.add("hidden");
+    showView("trainerView");
+    $("trainingInfo").classList.add("hidden");
+    $("reviewInfo").classList.remove("hidden");
+    $("trainerHeading").textContent="Review Mistakes";
+    $("trainerSubheading").textContent="No clock. Talk through every position.";
+    $("modePill").textContent="Review";
+
+    state.reviewMode=true;
+    state.reviewQueue=[...state.missedTactics];
+
+    for(let i=state.reviewQueue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [state.reviewQueue[i],state.reviewQueue[j]]=[state.reviewQueue[j],state.reviewQueue[i]]
+    }
+
+    state.running=true;state.paused=false;state.locked=false;
+    cancelAnimationFrame(state.raf); // no review timer
+    nextTactic();
+  }
+
+  function finishReview(){
+    state.running=false;
+    state.reviewMode=false;
+    $("summaryTitle").textContent="Review complete!";
+    $("finalScore").textContent=state.score;
+    $("finalMisses").textContent=state.missedTactics.length;
+    $("finalAccuracy").textContent="✓";
+    $("summaryMessage").textContent="Every missed position has now been solved again.";
+    $("reviewBtn").disabled=true;
+    $("newHigh").innerHTML="";
+    $("summaryOverlay").classList.remove("hidden");
+  }
+
+  function pauseToggle(){
+    if(!state.running||state.reviewMode)return;
+    state.paused=!state.paused;
+    $("pauseBtn").textContent=state.paused?"Resume":"Pause";
+    $("message").textContent=state.paused?"Paused.":"Find the hanging piece and capture it.";
+    if(!state.paused)state.lastTick=performance.now();
+  }
+
+  function stopAndHome(){
+    state.running=false;state.reviewMode=false;state.paused=false;
+    cancelAnimationFrame(state.raf);
+    $("summaryOverlay").classList.add("hidden");
+    showView("homeView");
+  }
+
+  function buildThemes(){
+    $("themes").innerHTML="";
+    THEMES.forEach(t=>{
+      const b=document.createElement("button");
+      b.className="theme";b.dataset.theme=t.id;b.title=t.id;
+      b.style.setProperty("--tl",t.light);b.style.setProperty("--td",t.dark);
+      b.innerHTML="<span></span><span></span><span></span><span></span>";
+      b.addEventListener("click",()=>setTheme(t.id));
+      $("themes").appendChild(b);
+    });
+  }
+
+  function setTheme(id){
+    const t=THEMES.find(x=>x.id===id)||THEMES[0];
+    document.documentElement.style.setProperty("--light",t.light);
+    document.documentElement.style.setProperty("--dark",t.dark);
+    document.documentElement.style.setProperty("--lightCoord",t.dark);
+    document.documentElement.style.setProperty("--darkCoord",t.light);
+    localStorage.setItem("chessTrainer.theme",t.id);
+    document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("active",b.dataset.theme===t.id));
+  }
+
+  function updateHighScore(){
+    const hs=localStorage.getItem("chessTrainer.hanging.highScore")||"0";
+    $("highScore").textContent=hs;
+    $("homeHighScore").textContent=hs;
+  }
+
+  function loadPrefs(){
+    $("sessionMinutes").value=localStorage.getItem("chessTrainer.hanging.sessionMinutes")||"3";
+
+    const migrationKey="chessTrainer.hanging.puzzleSecondsDefault5Migrated";
+    let savedSeconds=localStorage.getItem("chessTrainer.hanging.puzzleSeconds");
+    if(!localStorage.getItem(migrationKey)){
+      if(savedSeconds===null || savedSeconds==="3"){
+        savedSeconds="5";
+        localStorage.setItem("chessTrainer.hanging.puzzleSeconds","5");
+      }
+      localStorage.setItem(migrationKey,"1");
+    }
+    $("puzzleSeconds").value=savedSeconds||"5";
+
+    setTheme(localStorage.getItem("chessTrainer.theme")||"green");
+    updateHighScore();
+  }
+
+  document.querySelectorAll(".step-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const input=$(btn.dataset.target);
+      if(!input) return;
+      const delta=parseFloat(btn.dataset.delta||"0");
+      const min=parseFloat(input.min);
+      const max=parseFloat(input.max);
+      const step=parseFloat(input.step)||1;
+      let value=parseFloat(input.value);
+      if(!Number.isFinite(value)) value=parseFloat(input.defaultValue)||0;
+      value+=delta;
+      value=Math.max(min,Math.min(max,value));
+      value=Math.round(value/step)*step;
+      input.value=Number.isInteger(value)?String(value):value.toFixed(1);
+      readSettings();
+    });
+  });
+
+  ["sessionMinutes","puzzleSeconds"].forEach(id=>{
+    $(id).addEventListener("change",readSettings);
+    $(id).addEventListener("blur",readSettings);
+  });
+
+  $("hangingTrainerCard").addEventListener("click",()=>showView("settingsView"));
+  $("settingsHomeBtn").addEventListener("click",()=>showView("homeView"));
+  $("beginTrainerBtn").addEventListener("click",startTraining);
+  $("pauseBtn").addEventListener("click",pauseToggle);
+  $("endBtn").addEventListener("click",()=>endSession("Ended"));
+  $("againBtn").addEventListener("click",startTraining);
+  $("reviewBtn").addEventListener("click",startReview);
+  $("summaryHomeBtn").addEventListener("click",stopAndHome);
+  $("reviewHomeBtn").addEventListener("click",stopAndHome);
+
+  buildThemes();
+  loadPrefs();
+  renderLives();
+  state.board=parseFen(TACTICS[0].fen);
+  renderBoard();
+  showView("homeView");
+  startIntro();
+})();
+</script>
+</body>
+</html>
