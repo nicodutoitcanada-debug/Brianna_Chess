@@ -401,7 +401,8 @@ button{touch-action:manipulation}
         <p>Short drills built around the exact things we want to improve.</p>
       </div>
       <div class="scorebox">
-        <div class="pill">Hanging Pieces High Score: <span id="homeHighScore">0</span></div>
+        <div class="pill">Hanging Pieces: <span id="homeHighScore">0</span></div>
+        <div class="pill">Opponent Scan: <span id="homeOpponentHighScore">0</span></div>
       </div>
     </div>
 
@@ -423,19 +424,23 @@ button{touch-action:manipulation}
           <p>Train yourself to notice loose pieces immediately and take them before the opportunity disappears.</p>
         </div>
         <div class="trainer-meta">
-          <span class="mini-pill">39 positions</span>
+          <span class="mini-pill">184 positions</span>
           <span class="mini-pill">3 lives</span>
-          <span class="mini-pill">Speed training</span>
+          <span class="mini-pill">High score: <span id="hangingCardHighScore">0</span></span>
         </div>
       </div>
 
-      <div class="card trainer-card coming">
+      <div class="card trainer-card" id="opponentTrainerCard">
         <div>
-          <div class="trainer-icon">＋</div>
-          <h3>More trainers</h3>
-          <p>New exercises can be added here as we identify other patterns that need focused practice.</p>
+          <div class="trainer-icon">♜</div>
+          <h3>Opponent Scan</h3>
+          <p>Reverse the thinking: spot what your opponent can capture, then make their move before the opportunity disappears.</p>
         </div>
-        <div class="trainer-meta"><span class="mini-pill">Coming next</span></div>
+        <div class="trainer-meta">
+          <span class="mini-pill">184 positions</span>
+          <span class="mini-pill">3 lives</span>
+          <span class="mini-pill">High score: <span id="opponentCardHighScore">0</span></span>
+        </div>
       </div>
     </div>
   </section>
@@ -444,8 +449,8 @@ button{touch-action:manipulation}
   <section class="view hidden" id="settingsView">
     <div class="topbar">
       <div class="brand">
-        <h1>Hanging Pieces</h1>
-        <p>Choose how fast and how long the drill should run.</p>
+        <h1 id="settingsHeading">Hanging Pieces</h1>
+        <p id="settingsSubheading">Choose how fast and how long the drill should run.</p>
       </div>
       <button class="btn" id="settingsHomeBtn">← Main Page</button>
     </div>
@@ -473,7 +478,7 @@ button{touch-action:manipulation}
         </div>
       </div>
 
-      <div class="rulebox">
+      <div class="rulebox" id="settingsRulebox">
         During the exercise, a wrong move or unanswered position costs one life. Three misses ends the session. Afterward, <strong>Review Mistakes has no timer at all</strong>, so you can stop and explain each position for as long as you want.
       </div>
 
@@ -583,8 +588,7 @@ button{touch-action:manipulation}
 
     {type:"chess-tactic",version:1,fen:"rn1qkbnr/ppp2ppp/8/3p1b2/3P4/8/PPQ1PPPP/RNB1KBNR w - - 0 1",moves:["f5c2"],flip:true},
     {type:"chess-tactic",version:1,fen:"rn1qk1nr/pp3pbp/6p1/2Pp4/8/NP3N2/P1b1PPPP/R1B1KB1R b - - 0 1",moves:["g7a1"],flip:true},
-    {type:"chess-tactic",version:1,fen:"rn1qk1nr/pp3p1p/6p1/2Pp2N1/8/NP6/PBb1PPPP/4KB1R w - - 0 1",moves:["d8g5"],flip:true},
-    {type:"chess-tactic",version:1,fen:"rn2k1nr/pp3p1p/6p1/2Pp2q1/8/NP6/P1b1PPPP/2B1KB1R b - - 0 1",moves:["g5c1"],flip:true},
+    {type:"chess-tactic",version:1,fen:"rn1qk1nr/pp3p1p/6p1/2Pp2N1/1P6/N7/P1b1PPPP/2B1KB1R w - - 0 1",moves:["d8g5"],flip:true},
     {type:"chess-tactic",version:1,fen:"rn2k2r/pp3p1p/5np1/2Pp4/8/NP3P2/P1b1PKPP/2q2B1R w - - 0 1",moves:["c1a3"],flip:true},
     {type:"chess-tactic",version:1,fen:"r3k2r/pp3p1p/2n2np1/2Pp4/8/qP1BPP2/P1b2KPP/7R b - - 0 1",moves:["c2d3"],flip:true},
     {type:"chess-tactic",version:1,fen:"4r1k1/pp3p1p/6p1/3p4/2PP4/5P2/P4KPP/2q4R w - - 0 1",moves:["c1h1"],flip:true},
@@ -614,10 +618,161 @@ button{touch-action:manipulation}
     {type:"chess-tactic",version:1,fen:"r1bqk2r/ppp1ppbp/3p1np1/4n1B1/2PP4/2N1P1P1/PP3P1P/R2QKB1R w - - 0 1",moves:["d4e5"],side:"w"},
     {type:"chess-tactic",version:1,fen:"rnbqkb1r/ppp1pppp/8/8/2pPnB2/2N5/PP2PPPP/R2QKBNR w - - 0 1",moves:["c3e4"],side:"w"},
     {type:"chess-tactic",version:1,fen:"r1bqk2r/ppp2ppp/2n1pn2/8/2BP1B2/2b1PN2/PP3PPP/R2QK2R b - - 0 1",moves:["b2c3"],side:"w"},
-    {type:"chess-tactic",version:1,fen:"r1bq1rk1/ppp2ppp/4pn2/4n3/2BP1B2/2P1PN2/P4PPP/R2Q1RK1 w - - 0 1",moves:["d4e5"],side:"w"},
     {type:"chess-tactic",version:1,fen:"r2q1rk1/pppb1ppp/4pn2/4P3/2B2B2/2P1PN2/P1Q2PPP/R4RK1 b - - 0 1",moves:["e5f6"],side:"w"},
     {type:"chess-tactic",version:1,fen:"r4rk1/ppqb1p1p/4pPp1/8/5B2/2PBPN2/P1Q2PPP/R4RK1 w - - 0 1",moves:["f4c7"],side:"w"},
-    {type:"chess-tactic",version:1,fen:"r4rk1/ppBb1p1p/4pPp1/4N3/8/2P1P3/P4PPP/R4RK1 b - - 0 1",moves:["e5d7"],side:"w"}
+    {type:"chess-tactic",version:1,fen:"r4rk1/ppBb1p1p/4pPp1/4N3/8/2P1P3/P4PPP/R4RK1 b - - 0 1",moves:["e5d7"],side:"w"},
+
+    {type:"chess-tactic",version:1,fen:"r5k1/p1p3pp/1p3p2/8/2P2P2/1P3Q2/P6P/3K4 w - - 0 1",moves:["f3a8"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/p1p3pp/1p3p2/8/2P1rP2/1P6/P1B4P/3K4 b - - 0 1",moves:["c2e4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/p1p3pp/1pn2p2/8/2P1BP2/1P6/P6P/3K4 w - - 0 1",moves:["e4c6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/p1p3pp/1p6/4r3/2P5/1P3N2/P6P/3K4 b - - 0 1",moves:["f3e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/p3r1pp/1pN5/8/3p4/1P6/P2P3P/3K4 w - - 0 1",moves:["c6e7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6k1/p5pp/1p6/4n3/3P4/1P2K3/P6P/8 b - - 0 1",moves:["d4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2qkbnr/ppp1pppp/2n5/3p1b2/3P4/2P5/PPQ1PPPP/RNB1KBNR w - - 0 1",moves:["c2f5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r3k1nr/pp3ppp/2nbpq2/3p4/2pP1B2/2P1PN2/PP3PPP/RN2KB1R b - - 0 1",moves:["f4d6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2qk1nr/pp2bppp/4p3/3p4/1npP1B2/2P1PN2/PP3PPP/RN2KB1R w - - 0 1",moves:["c3b4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2qk2r/pp2bppp/4pn2/2ppn3/2PP4/2N1PN2/PP1B1PPP/R3KB1R b - - 0 1",moves:["d4e5"],side:"w"},
+
+    // Programmatically validated hanging-piece positions
+    {type:"chess-tactic",version:1,fen:"r2qkr2/p1p1p3/1p4pn/4b2p/PP1n4/2Nb4/RB3PPP/2Q1K2R w - - 0 1",moves:["c1h6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1b1k2r/1p3ppp/p1pPp3/8/P1N1n2P/5PP1/1PPP2n1/R1BK3R w - - 0 1",moves:["f3e4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1r1qkbnr/pp2p2p/5p2/3p2p1/3P4/1P6/P1PKPPbP/1R1Q1BNR w - - 0 1",moves:["f1g2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r3k1n1/pp6/2p3pB/P1bp3p/1n1p1p1P/RP5Q/4PPPR/4KB2 w - - 0 1",moves:["h6f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1b1k2r/pp3ppp/2pPpn2/6n1/7P/N5P1/PPPP1P2/R1B1K1NR w - - 0 1",moves:["h4g5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1q1k1r1/p2np1bp/1p3n2/2pP4/2P2pP1/5Q1P/PP1N1P2/R3K1R1 w - - 0 1",moves:["f3f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1nrq1br1/pppk1pp1/8/4p2p/2PNPP1P/NP2R3/PB4B1/1R2K1n1 w - - 0 1",moves:["f4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2r1k1r1/pp1pp2p/2p5/5p2/5b2/1PP4P/P3B1P1/1RQ1K1NR w - - 0 1",moves:["c1f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1b2b1r/p2k1p1p/n2p2pn/1p2p3/2P1P1P1/PP3P2/2QK3P/RN3BNR w - - 0 1",moves:["c4b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r3kbqr/1b2p2p/3p3n/p1p2pp1/2P5/PQ6/1P2PPPP/R3KBNR w - - 0 1",moves:["b3b7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bk1bnr/2p3pp/4p3/pp3p2/P3p3/1PP5/3PKPPP/RN1Q1B1R w - - 0 1",moves:["a4b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r3kb1r/1b2p1pp/3pq2n/p1p2p2/2P5/1Q5N/PP2PPPP/R3KB1R w - - 0 1",moves:["b3b7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1b2br1/p2k1ppp/n2p3n/1p2p3/2P1P1P1/PP3P2/3KQ2P/RN3BNR w - - 0 1",moves:["c4b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r3kbqr/1b2p1pp/3p3n/p1p2p2/2P5/1Q6/PP2PPPP/R3KBNR w - - 0 1",moves:["b3b7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1rbNk3/p2pb1pr/1p1p1n2/8/1nPp3P/7P/PP2PPB1/R2QK2R w - - 0 1",moves:["d1d4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2q2r1/p2n1k2/b4p2/N1p4P/P4p2/1PNP1P2/3B3P/R2QKB1R w - - 0 1",moves:["d2f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2r1k3/pp1pp2p/2p5/4bpr1/8/1PP4P/PR2B1P1/2Q2KNR w - - 0 1",moves:["c1g5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bqk1r1/p1ppbpp1/p4n1p/8/4Pp2/2N4P/PBPPN1P1/R2QK2R w - - 0 1",moves:["e2f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bqk1r1/p1ppbpp1/p6p/8/4np2/2N4P/PBPP2P1/R2QK1NR w - - 0 1",moves:["c3e4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2r1k1r1/pp1pp2p/2p4b/5p2/8/2P2P2/PP2B1PP/1RQ1K1NR w - - 0 1",moves:["c1h6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r1bBkbnr/p1p3pp/4p3/1p3p2/4p3/1PP5/P2PKPPP/RN1Q1B1R b - - 0 1",moves:["e8d8"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1b2br1/pp1p1k1p/B7/B2np1p1/5p2/5P2/PP4NP/R2QK1R1 b - - 0 1",moves:["b7a6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1rbqkb1r/p1p2p1p/7n/1pPp4/5p2/P1N5/1BQPP2P/1R2KBNR b - - 0 1",moves:["f8c5"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1bq1b1r/3nkp1p/2p5/p2p2P1/2pPPPn1/P4N2/1P4P1/RNBK3R b - - 0 1",moves:["d5e4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1bqkbr1/1p1ppppp/pBp5/7P/4NN2/1P1Q4/P1P1P1P1/R3KB1R b - - 0 1",moves:["d8b6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1rbq4/pp1nn1pr/5k1p/1N1P1p2/1B1P1P2/P7/5NPP/R2QK2R b - - 0 1",moves:["e7d5"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r3kbr1/ppp1p1p1/3qb2p/8/P6P/2NB2n1/1P3PPN/R1B1K1R1 b - - 0 1",moves:["d6d3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"4k1nr/r2b2bp/np3pp1/p1p1p3/4P3/3P1P1N/PP5P/RBB1KR2 b - - 0 1",moves:["d7h3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5k1r/4bppp/p1B1p3/5b1n/2P5/2NpPP2/PPQB2PP/R3KR2 b - - 0 1",moves:["d3c2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r1bqk2r/p1pp1p1p/n5p1/1p1P4/1P2PpP1/3Q3N/1BP5/RN2Kn1R b - - 0 1",moves:["a6b4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1rbqk2r/pp1pp2p/N1p1n2n/4p3/P1P1P2P/3P1P2/1P2Q1P1/2R1KB1R b - - 0 1",moves:["b7a6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2bq1b1r/r2nkp1p/2p5/p2p2P1/2pPPPn1/P4N2/1P4P1/RNBK2R1 b - - 0 1",moves:["d5e4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"rnbqkb1r/3p1ppn/2p5/p2p4/2P5/6P1/PP1PPP2/R1BQKB1R b - - 0 1",moves:["d5c4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r3kb2/pppbq2r/4pn2/4NQ1p/4p3/6P1/PPPP1PBP/RNB1KR2 b - - 0 1",moves:["e6f5"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r3k2r/p4npp/1pp5/5b2/1P2PB1P/P7/2P3P1/1R2K1R1 b - - 0 1",moves:["f5e4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2bqk1n1/r1pp1p1r/1Qn1p2p/p7/2P1P3/N4PP1/PP1PN1B1/R1B1K3 b - - 0 1",moves:["c7b6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1rbqkn1r/pp1pp2p/N1p4n/4p3/P1P4P/3PPP2/1P2Q1P1/2R1KB1R b - - 0 1",moves:["b7a6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2b1k2r/2ppq1bp/rp3p2/p4Pp1/P1PNp3/RP6/3NP2P/3nKB1R b - - 0 1",moves:["e7a3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2bqk1n1/1p1p2r1/N1p2pp1/4p1p1/4P1P1/BP6/5Q1P/R3KR2 b - - 0 1",moves:["b7a6"],side:"b",flip:true},
+
+    // Additional programmatically validated hanging-piece positions
+    {type:"chess-tactic",version:1,fen:"4K1B1/8/2P5/8/5n2/6k1/8/R4b2 w - - 0 1",moves:["a1f1"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/2P5/8/6k1/3r4/1b6/6Pb/7K b - - 0 1",moves:["h2c7"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/7k/3b1P1n/8/3Q4/1R6/K7 w - - 0 1",moves:["d3d5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/1K3N2/1p1p4/p7/1Q6/8/7k/5B2 b - - 0 1",moves:["a5b4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"6q1/6R1/8/8/8/2P1k3/6K1/B7 w - - 0 1",moves:["g7g8"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/8/8/5P2/2p5/k1K5/6N1/4n3 b - - 0 1",moves:["e1g2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5b2/2K5/N1B2r2/3Q3q/4P3/2P1k3/6r1/5r2 w - - 0 1",moves:["d5h5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/8/5npb/K3k1b1/8/2P3rb/3P4/5N2 w - - 0 1",moves:["f1g3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2B2r2/6n1/8/8/8/k3r3/6K1/8 b - - 0 1",moves:["f8c8"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"6n1/N1N5/6P1/1Q3r2/2K2b2/P5k1/4rp2/8 w - - 0 1",moves:["b5f5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/3kP3/5K2/7B/8/8/3P4/1n6 b - - 0 1",moves:["b1d2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2b5/5P1k/8/1p1p2Q1/1B6/6K1/nPb1b3/8 w - - 0 1",moves:["g5d5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4q1k1/8/8/4P3/8/p4B2/8/3K3N b - - 0 1",moves:["e8e5"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/6n1/1R3R2/6b1/2k4p/P4K2/P6r/3B2B1 w - - 0 1",moves:["g1h2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"K7/8/P1Bn1k2/8/n1nN4/1R4p1/8/6b1 b - - 0 1",moves:["g1d4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"B5n1/4R3/2B5/2Q1K3/8/2r3n1/1N6/5k2 w - - 0 1",moves:["c5c3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"6N1/8/3N2k1/1R5n/4p3/K1p5/2PR4/4R3 b - - 0 1",moves:["c3d2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/8/p2p3R/8/4K3/1P1n4/3kN1r1 w - - 0 1",moves:["h5d5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1nk5/8/8/p7/K7/5N2/7n/2n1b3 b - - 0 1",moves:["h2f3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/1P6/7p/r7/1Pk5/8/7P/6K1 w - - 0 1",moves:["b4a5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"7k/1R6/8/1p1p1p1P/N6b/2K5/8/8 b - - 0 1",moves:["b5a4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/1k6/7N/r7/1P6/2K4n/6R1 w - - 0 1",moves:["b3a4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"5N2/1b6/4b3/8/3b3k/4N3/6bK/8 b - - 0 1",moves:["d4e3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/4nNn1/NP6/8/5n1B/2P5/2K5/1N4k1 w - - 0 1",moves:["h4e7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1B2b3/8/2B5/8/3R4/8/5K2/k7 b - - 0 1",moves:["e8c6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"7R/5P2/6p1/KB6/8/P6r/5k2/8 w - - 0 1",moves:["h8h3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"K7/1P5k/4r3/8/8/4Q3/1N6/8 b - - 0 1",moves:["e6e3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"4b3/4P3/2kB2n1/8/PK3B1p/8/2r5/4Nb2 w - - 0 1",moves:["e1c2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"3Rn3/3p3Q/8/1k5r/2p5/5K2/6R1/B7 b - - 0 1",moves:["h5h7"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"3N2K1/8/8/BB4k1/2N4b/7b/p7/6N1 w - - 0 1",moves:["g1h3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"3K2n1/k4P2/8/8/2p5/8/P6P/2n5 b - - 0 1",moves:["c1a2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2Q5/6n1/8/4k1P1/2p4K/8/7P/r5B1 w - - 0 1",moves:["c8c4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/3k4/3N3B/1pK5/8/3bB3/8/1Q6 b - - 0 1",moves:["d3b1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"7b/1Q2n3/8/3Pb3/6kP/1R4P1/3R4/4K3 w - - 0 1",moves:["b7e7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1R6/K6B/8/2n4P/1p1k1N2/R7/n1pp4/8 b - - 0 1",moves:["b4a3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"4N3/Q4q2/7R/4k3/1P4n1/1r6/8/4Kb2 w - - 0 1",moves:["a7f7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"7r/r7/2p2qB1/8/8/4R1B1/k1K3Rp/3R4 b - - 0 1",moves:["f6g6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"B7/7N/4B3/4b3/1K3P1k/3b4/8/1R6 w - - 0 1",moves:["f4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/2P4K/3n4/2P4k/8/8/8/3rR3 b - - 0 1",moves:["d1e1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"k7/3P4/6n1/1B1K4/4Q3/5B2/8/n7 w - - 0 1",moves:["e4g6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/6r1/4p2B/5p1r/2p2N2/R1K5/3R4/3N1k2 b - - 0 1",moves:["h5h6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5r2/8/p2pP3/2kN2p1/P7/7K/4P1R1/8 w - - 0 1",moves:["g2g5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"n2R4/8/k7/3q3n/2p4K/8/8/3r4 b - - 0 1",moves:["d5d8"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1K6/1P6/5k2/B2P4/2n3n1/3P4/4pb2/8 w - - 0 1",moves:["d3c4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2B5/1P6/5b2/8/r2r1k2/P7/4P3/1K6 b - - 0 1",moves:["a4a3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5K2/B6b/6k1/8/8/3r4/2P5/8 w - - 0 1",moves:["c2d3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/3pk3/8/3p4/2Q5/2b4K/6R1/8 b - - 0 1",moves:["d5c4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/4p1k1/3P4/8/2PN4/B5K1/5R2 w - - 0 1",moves:["d5e6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2k5/7N/P7/3r2bP/4B1Kp/p6p/1B6/8 b - - 0 1",moves:["a3b2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1b6/8/2P1b1P1/P5k1/2P5/2N2Q2/6p1/3K1N2 w - - 0 1",moves:["f3g2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/P7/8/k2P3P/2K5/8/r3npnb/2R5 b - - 0 1",moves:["e2c1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5r2/2K5/p7/4pp2/2k2P2/8/8/8 w - - 0 1",moves:["f4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4K3/1N4R1/2p5/1B6/7N/8/5k2/8 b - - 0 1",moves:["c6b5"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/3P4/n6P/4K3/P2B2pN/1N6/k7/6R1 w - - 0 1",moves:["g1g4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2K5/7P/1bn5/q7/n1k4P/p6p/6b1/4B3 b - - 0 1",moves:["a5e1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/Pn6/8/P7/8/4P1r1/1nb2P2/5k1K w - - 0 1",moves:["f2g3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/4n3/K1n3b1/7b/7R/2n2PP1/2k1p3/8 b - - 0 1",moves:["h5f3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"k3K3/3P2bp/nP4nB/8/7p/1R6/8/8 w - - 0 1",moves:["h6g7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/2Pq4/5k2/8/1p6/1N6/P1K5/8 b - - 0 1",moves:["d7c7"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1Nn5/8/pp1n1P2/6k1/3p4/8/8/3K4 w - - 0 1",moves:["b8a6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/NB6/8/7P/1K6/4r3/4P3/1k6 b - - 0 1",moves:["e3e2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"7k/2B5/8/6n1/2K3Q1/2P2P2/8/R4B2 w - - 0 1",moves:["g4g5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"2k5/2p5/3B4/6P1/5p2/4n3/8/1K6 b - - 0 1",moves:["c7d6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/3nR3/3B2P1/pP6/4K3/1p1P4/1n6/3k4 w - - 0 1",moves:["e7d7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1Nb5/8/8/2p5/8/4K3/2N4b/6k1 b - - 0 1",moves:["h2b8"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/1r1r4/1P5k/1p6/2b4n/K3p1p1/2b5/N7 w - - 0 1",moves:["a1c2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4k3/7K/p7/3R4/8/4r3/8/4B3 b - - 0 1",moves:["e3e1"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/4Pk1P/8/1NK2p2/5q2/8/3B4 w - - 0 1",moves:["d1f3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4r3/5n2/8/8/K7/8/7Q/3k3q b - - 0 1",moves:["h1h2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/k3K3/2P3Q1/8/8/1P1q4/N3N1R1/R7 w - - 0 1",moves:["g6d3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"4K3/4P3/1p5R/8/8/1k3p1r/4n3/8 b - - 0 1",moves:["h3h6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"B5B1/2k5/1p5K/7R/b2P4/8/3Q1p2/8 w - - 0 1",moves:["d2f2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/pN6/8/K7/n7/6k1/PRPP4/1N6 b - - 0 1",moves:["a4b2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/8/8/3K1b2/4P2R/6p1/P7/k7 w - - 0 1",moves:["e4f5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"Q7/8/4p2K/2b5/8/1P6/6q1/2k5 b - - 0 1",moves:["g2a8"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"5k2/8/8/3K1n1Q/8/6P1/5p2/8 w - - 0 1",moves:["h5f5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"5B2/8/8/4r3/k3p3/2K2Q2/8/8 b - - 0 1",moves:["e4f3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/3K2p1/8/8/6k1/6N1/7r/5r2 w - - 0 1",moves:["g3f1"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"5k2/8/8/4P3/2p3K1/1N6/p7/8 b - - 0 1",moves:["c4b3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"4RNk1/8/7B/6b1/p7/8/8/K7 w - - 0 1",moves:["h6g5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/2p3PP/4N1n1/8/k6p/5RpK/7n/1B6 b - - 0 1",moves:["h2f3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/1P1rB3/n4b2/N7/8/6K1/rp6/r1r2k2 w - - 0 1",moves:["e7f6"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/1b1k4/8/4p3/5R2/8/7N/3KB3 b - - 0 1",moves:["e5f4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2r5/3pK3/8/4bb2/2k5/7P/1P5Q/8 w - - 0 1",moves:["h2e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"1n6/6B1/1K6/P7/8/1P4Q1/5R2/5n1k b - - 0 1",moves:["f1g3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/2k5/4P3/p2B4/3R1b2/6N1/7p/5K2 w - - 0 1",moves:["d4f4"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/1pR4P/6k1/3b4/1K4p1/r5p1/7P/3b4 b - - 0 1",moves:["g3h2"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"1R6/1p5k/1P6/6K1/n7/8/3R4/N1N2r2 w - - 0 1",moves:["b8b7"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"5n2/1k6/8/8/2K5/4Q2P/5r2/8 w - - 0 1",moves:["e3f2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"7r/K7/8/5P2/4p3/1Np1k2p/8/n7 b - - 0 1",moves:["a1b3"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"r7/B6K/1P2b1P1/1r4k1/2P2p2/3P4/5b2/8 w - - 0 1",moves:["c4b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/8/4k2n/K2R1n2/4Pb1b/8/p1b5/7r b - - 0 1",moves:["c2e4"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/bB6/8/8/K7/8/6n1/1N2k3 w - - 0 1",moves:["b7g2"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"3n4/8/P3B2b/8/8/2nk4/6P1/6K1 b - - 0 1",moves:["d8e6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"8/1Q6/7N/1r2k3/5R1N/1P1n1K1R/8/6b1 w - - 0 1",moves:["b7b5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/3k2p1/7N/P7/8/8/3K4/n7 b - - 0 1",moves:["g7h6"],side:"b",flip:true},
+    {type:"chess-tactic",version:1,fen:"2K5/8/6r1/5p2/2P5/p1k5/2N5/8 w - - 0 1",moves:["c2a3"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"8/1pP1KP2/8/1P3p2/5P2/8/k7/3r1Q2 b - - 0 1",moves:["d1f1"],side:"b",flip:true}
   ];
 
   const THEMES=[
@@ -636,7 +791,8 @@ button{touch-action:manipulation}
     score:0,misses:0,missedTactics:[],
     running:false,paused:false,reviewMode:false,reviewQueue:[],
     sessionMs:180000,puzzleMs:5000,sessionRemaining:180000,puzzleRemaining:5000,
-    lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w"
+    lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w",
+    trainerMode:"hanging"
   };
 
 
@@ -708,14 +864,18 @@ button{touch-action:manipulation}
       const el=$(id);
       if(el) el.classList.toggle("black",isBlack);
     });
-    const text=isBlack?"BLACK TO MOVE":"WHITE TO MOVE";
+    const colorText=isBlack?"BLACK TO MOVE":"WHITE TO MOVE";
+    const text=state.trainerMode==="opponent" ? `OPPONENT — ${colorText}` : colorText;
     if($("turnMoveText")) $("turnMoveText").textContent=text;
     if($("reviewTurnMoveText")) $("reviewTurnMoveText").textContent=text;
   }
 
   function renderBoard(){
     $("board").innerHTML="";
-    const flipped=!!state.current?.flip;
+    const baseFlipped=!!state.current?.flip;
+    // Opponent Scan shows the exact same position from the OTHER player's
+    // point of view, so the board orientation is deliberately reversed.
+    const flipped=state.trainerMode==="opponent" ? !baseFlipped : baseFlipped;
     const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
     const displayFiles=flipped?[...FILES].reverse():FILES;
     ranks.forEach((rank,ri)=>{
@@ -895,9 +1055,13 @@ button{touch-action:manipulation}
     updateTurnIndicator(state.intendedSide);
 
     if(state.reviewMode){
-      $("reviewMessage").textContent=`Position ${TACTICS.length-state.reviewQueue.length+1 > 0 ? "" : ""}Take your time and solve it again.`;
+      $("reviewMessage").textContent=state.trainerMode==="opponent"
+        ? "Take your time. Find what your opponent can capture, then make their move."
+        : "Take your time and solve it again.";
     }else{
-      $("message").textContent="Find the hanging piece and capture it.";
+      $("message").textContent=state.trainerMode==="opponent"
+        ? "What can your opponent capture? Make their move."
+        : "Find the hanging piece and capture it.";
     }
     renderBoard();
     updateTimers();
@@ -1019,6 +1183,26 @@ button{touch-action:manipulation}
     state.raf=requestAnimationFrame(tick);
   }
 
+  function trainerStoragePrefix(){
+    return state.trainerMode==="opponent" ? "chessTrainer.opponent" : "chessTrainer.hanging";
+  }
+
+  function trainerName(){
+    return state.trainerMode==="opponent" ? "Opponent Scan" : "Hanging Pieces";
+  }
+
+  function trainerInstruction(){
+    return state.trainerMode==="opponent"
+      ? "What can your opponent capture? Make their move."
+      : "Find the hanging piece and capture it.";
+  }
+
+  function loadTrainerSettings(){
+    const prefix=trainerStoragePrefix();
+    $("sessionMinutes").value=localStorage.getItem(`${prefix}.sessionMinutes`)||"3";
+    $("puzzleSeconds").value=localStorage.getItem(`${prefix}.puzzleSeconds`)||"5";
+  }
+
   function readSettings(){
     const mins=Math.max(.5,Math.min(30,parseFloat($("sessionMinutes").value)||3));
     const secs=Math.max(1,Math.min(15,parseFloat($("puzzleSeconds").value)||5));
@@ -1026,8 +1210,24 @@ button{touch-action:manipulation}
     $("puzzleSeconds").value=secs;
     state.sessionMs=mins*60000;
     state.puzzleMs=secs*1000;
-    localStorage.setItem("chessTrainer.hanging.sessionMinutes",mins);
-    localStorage.setItem("chessTrainer.hanging.puzzleSeconds",secs);
+    const prefix=trainerStoragePrefix();
+    localStorage.setItem(`${prefix}.sessionMinutes`,mins);
+    localStorage.setItem(`${prefix}.puzzleSeconds`,secs);
+  }
+
+  function openTrainerSettings(mode){
+    state.trainerMode=mode;
+    loadTrainerSettings();
+    const opponent=mode==="opponent";
+    $("settingsHeading").textContent=opponent?"Opponent Scan":"Hanging Pieces";
+    $("settingsSubheading").textContent=opponent
+      ? "Train yourself to see the board through your opponent's eyes."
+      : "Choose how fast and how long the drill should run.";
+    $("settingsRulebox").innerHTML=opponent
+      ? 'The board is reversed from the first trainer. <strong>The side at the top is the opponent.</strong> Find the hanging piece they can take and make their move. A wrong move or unanswered position costs one life. Three misses ends the session. Review has no timer.'
+      : 'During the exercise, a wrong move or unanswered position costs one life. Three misses ends the session. Afterward, <strong>Review Mistakes has no timer at all</strong>, so you can stop and explain each position for as long as you want.';
+    $("beginTrainerBtn").textContent=opponent?"Start Opponent Scan":"Start Hanging Pieces";
+    showView("settingsView");
   }
 
   function startTraining(){
@@ -1036,8 +1236,9 @@ button{touch-action:manipulation}
     showView("trainerView");
     $("trainingInfo").classList.remove("hidden");
     $("reviewInfo").classList.add("hidden");
-    $("trainerHeading").textContent="Hanging Pieces";
-    $("trainerSubheading").textContent="See it. Take it.";
+    const opponent=state.trainerMode==="opponent";
+    $("trainerHeading").textContent=opponent?"Opponent Scan":"Hanging Pieces";
+    $("trainerSubheading").textContent=opponent?"See it through their eyes.":"See it. Take it.";
     $("modePill").textContent="Training";
 
     state.score=0;state.misses=0;state.missedTactics=[];
@@ -1048,6 +1249,7 @@ button{touch-action:manipulation}
 
     $("score").textContent="0";
     $("pauseBtn").textContent="Pause";
+    updateHighScores();
     renderLives();
     nextTactic();
     cancelAnimationFrame(state.raf);
@@ -1059,10 +1261,11 @@ button{touch-action:manipulation}
     state.running=false;
     cancelAnimationFrame(state.raf);
 
-    const oldHigh=parseInt(localStorage.getItem("chessTrainer.hanging.highScore")||"0",10);
+    const prefix=trainerStoragePrefix();
+    const oldHigh=parseInt(localStorage.getItem(`${prefix}.highScore`)||"0",10);
     const newHigh=state.score>oldHigh;
-    if(newHigh)localStorage.setItem("chessTrainer.hanging.highScore",String(state.score));
-    updateHighScore();
+    if(newHigh)localStorage.setItem(`${prefix}.highScore`,String(state.score));
+    updateHighScores();
 
     $("finalScore").textContent=state.score;
     $("finalMisses").textContent=state.misses;
@@ -1073,7 +1276,7 @@ button{touch-action:manipulation}
       ? `${state.missedTactics.length} missed position${state.missedTactics.length===1?" is":"s are"} ready to review with no timer.`
       : "Excellent — there are no missed positions to review.";
     $("reviewBtn").disabled=!state.missedTactics.length;
-    $("newHigh").innerHTML=newHigh?`<div class="highscore-new">★ New high score: ${state.score}</div>`:"";
+    $("newHigh").innerHTML=newHigh?`<div class="highscore-new">★ New ${trainerName()} high score: ${state.score}</div>`:"";
     $("summaryOverlay").classList.remove("hidden");
   }
 
@@ -1083,8 +1286,10 @@ button{touch-action:manipulation}
     showView("trainerView");
     $("trainingInfo").classList.add("hidden");
     $("reviewInfo").classList.remove("hidden");
-    $("trainerHeading").textContent="Review Mistakes";
-    $("trainerSubheading").textContent="No clock. Talk through every position.";
+    $("trainerHeading").textContent=state.trainerMode==="opponent"?"Review Opponent Scan":"Review Mistakes";
+    $("trainerSubheading").textContent=state.trainerMode==="opponent"
+      ? "No clock. Look through the opponent's eyes."
+      : "No clock. Talk through every position.";
     $("modePill").textContent="Review";
 
     state.reviewMode=true;
@@ -1117,7 +1322,7 @@ button{touch-action:manipulation}
     if(!state.running||state.reviewMode)return;
     state.paused=!state.paused;
     $("pauseBtn").textContent=state.paused?"Resume":"Pause";
-    $("message").textContent=state.paused?"Paused.":"Find the hanging piece and capture it.";
+    $("message").textContent=state.paused?"Paused.":trainerInstruction();
     if(!state.paused)state.lastTick=performance.now();
   }
 
@@ -1150,15 +1355,19 @@ button{touch-action:manipulation}
     document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("active",b.dataset.theme===t.id));
   }
 
-  function updateHighScore(){
-    const hs=localStorage.getItem("chessTrainer.hanging.highScore")||"0";
-    $("highScore").textContent=hs;
-    $("homeHighScore").textContent=hs;
+  function updateHighScores(){
+    const hanging=localStorage.getItem("chessTrainer.hanging.highScore")||"0";
+    const opponent=localStorage.getItem("chessTrainer.opponent.highScore")||"0";
+    $("homeHighScore").textContent=hanging;
+    $("homeOpponentHighScore").textContent=opponent;
+    if($("hangingCardHighScore")) $("hangingCardHighScore").textContent=hanging;
+    if($("opponentCardHighScore")) $("opponentCardHighScore").textContent=opponent;
+    $("highScore").textContent=state.trainerMode==="opponent"?opponent:hanging;
   }
 
   function loadPrefs(){
-    $("sessionMinutes").value=localStorage.getItem("chessTrainer.hanging.sessionMinutes")||"3";
-
+    // Preserve the user's existing Hanging Pieces settings, but make 5 seconds
+    // the default for either trainer when no saved setting exists.
     const migrationKey="chessTrainer.hanging.puzzleSecondsDefault5Migrated";
     let savedSeconds=localStorage.getItem("chessTrainer.hanging.puzzleSeconds");
     if(!localStorage.getItem(migrationKey)){
@@ -1168,10 +1377,10 @@ button{touch-action:manipulation}
       }
       localStorage.setItem(migrationKey,"1");
     }
-    $("puzzleSeconds").value=savedSeconds||"5";
 
     setTheme(localStorage.getItem("chessTrainer.theme")||"green");
-    updateHighScore();
+    loadTrainerSettings();
+    updateHighScores();
   }
 
   document.querySelectorAll(".step-btn").forEach(btn=>{
@@ -1197,7 +1406,8 @@ button{touch-action:manipulation}
     $(id).addEventListener("blur",readSettings);
   });
 
-  $("hangingTrainerCard").addEventListener("click",()=>showView("settingsView"));
+  $("hangingTrainerCard").addEventListener("click",()=>openTrainerSettings("hanging"));
+  $("opponentTrainerCard").addEventListener("click",()=>openTrainerSettings("opponent"));
   $("settingsHomeBtn").addEventListener("click",()=>showView("homeView"));
   $("beginTrainerBtn").addEventListener("click",startTraining);
   $("pauseBtn").addEventListener("click",pauseToggle);
