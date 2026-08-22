@@ -322,6 +322,69 @@ button{touch-action:manipulation}
   color:#b9f57e;font-weight:900;margin:10px 0
 }
 
+.trainer-countdown{
+  position:fixed;
+  inset:0;
+  z-index:190;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(16,16,15,.88);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  opacity:1;
+  transition:opacity .24s ease, visibility .24s ease;
+  cursor:default;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.trainer-countdown.hidden{
+  display:none!important;
+}
+.trainer-countdown.fade-out{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.countdown-content{
+  text-align:center;
+  padding:24px;
+}
+.countdown-label{
+  color:rgba(255,255,255,.78);
+  font-size:clamp(14px,2vw,20px);
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.countdown-number{
+  min-width:1.3em;
+  color:#fff;
+  font-size:clamp(92px,22vw,220px);
+  line-height:.9;
+  font-weight:1000;
+  letter-spacing:-.07em;
+  text-shadow:0 10px 45px rgba(0,0,0,.5);
+}
+.countdown-number.pop{
+  animation:countdownPop .62s cubic-bezier(.18,.82,.28,1);
+}
+.countdown-number.go{
+  color:#b9f57e;
+  font-size:clamp(72px,17vw,170px);
+  letter-spacing:-.04em;
+}
+@keyframes countdownPop{
+  0%{opacity:0;transform:scale(.52)}
+  38%{opacity:1;transform:scale(1.12)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media (prefers-reduced-motion: reduce){
+  .countdown-number.pop{animation:none}
+  .trainer-countdown{transition:none}
+}
+
 .intro-screen{
   position:fixed;
   inset:0;
@@ -594,6 +657,14 @@ button{touch-action:manipulation}
       </div>
     </div>
   </section>
+</div>
+
+<!-- TRAINER START COUNTDOWN -->
+<div class="trainer-countdown hidden" id="trainerCountdown" aria-live="assertive" aria-label="Training starts in">
+  <div class="countdown-content">
+    <div class="countdown-label" id="countdownLabel">Get ready</div>
+    <div class="countdown-number" id="countdownNumber">3</div>
+  </div>
 </div>
 
 <!-- SUMMARY -->
@@ -896,7 +967,8 @@ button{touch-action:manipulation}
     sessionMs:180000,puzzleMs:5000,sessionRemaining:180000,puzzleRemaining:5000,
     lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w",
     trainerMode:"hanging",
-    currentLevel:1,levelDecks:{},currentRef:null,bestMoveStep:0
+    currentLevel:1,levelDecks:{},currentRef:null,bestMoveStep:0,
+    countdownTimer:null,countdownRunId:0
   };
 
 
@@ -974,16 +1046,37 @@ button{touch-action:manipulation}
     if($("reviewTurnMoveText")) $("reviewTurnMoveText").textContent=text;
   }
 
+  function averagePieceRank(side){
+    const ranks=[];
+    Object.entries(state.board).forEach(([sq,piece])=>{
+      if(piece && piece[0]===side) ranks.push(Number(sq[1]));
+    });
+    if(!ranks.length) return side==="w" ? 2 : 7;
+    return ranks.reduce((a,b)=>a+b,0)/ranks.length;
+  }
+
+  function shouldFlipBoard(){
+    // Some imported positions were recorded while the setup board itself
+    // was already viewed from Black's side. Their FEN piece placement is
+    // therefore visually mirrored compared with ordinary canonical setups.
+    //
+    // Rather than blindly flipping every Black-to-move FEN, orient the board
+    // so the side whose move it is is actually nearest the bottom.
+    const side=state.intendedSide;
+    const other=side==="w" ? "b" : "w";
+    const sideAvg=averagePieceRank(side);
+    const otherAvg=averagePieceRank(other);
+
+    // High-numbered ranks appear at the bottom when the board is flipped.
+    // Low-numbered ranks appear at the bottom in normal White orientation.
+    return sideAvg > otherAvg;
+  }
+
   function renderBoard(){
     $("board").innerHTML="";
 
-    // Keep orientation consistent in every trainer:
-    // White to move = White at the bottom.
-    // Black to move = Black at the bottom.
-    // This uses the actual intended side rather than relying on a separate
-    // flip flag, so a Black-to-move puzzle can never accidentally appear
-    // from White's side.
-    const flipped=state.intendedSide==="b";
+    // Rotate files, ranks AND the actual piece-square display together.
+    const flipped=shouldFlipBoard();
     const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
     const displayFiles=flipped?[...FILES].reverse():FILES;
     ranks.forEach((rank,ri)=>{
@@ -1484,6 +1577,83 @@ button{touch-action:manipulation}
     showView("settingsView");
   }
 
+  function cancelTrainerCountdown(){
+    state.countdownRunId++;
+    if(state.countdownTimer){
+      clearTimeout(state.countdownTimer);
+      state.countdownTimer=null;
+    }
+    const overlay=$("trainerCountdown");
+    if(overlay){
+      overlay.classList.add("hidden");
+      overlay.classList.remove("fade-out");
+    }
+  }
+
+  function showCountdownValue(value,isGo=false){
+    const number=$("countdownNumber");
+    if(!number)return;
+
+    number.classList.remove("pop","go");
+    number.textContent=value;
+    void number.offsetWidth;
+    number.classList.add("pop");
+    if(isGo) number.classList.add("go");
+  }
+
+  function runTrainerCountdown(onComplete){
+    cancelTrainerCountdown();
+
+    const runId=state.countdownRunId;
+    const overlay=$("trainerCountdown");
+    const label=$("countdownLabel");
+    if(!overlay){
+      onComplete();
+      return;
+    }
+
+    overlay.classList.remove("hidden","fade-out");
+    label.textContent="Get ready";
+
+    const sequence=[
+      {value:"3",delay:700},
+      {value:"2",delay:700},
+      {value:"1",delay:700},
+      {value:"GO!",delay:520,go:true}
+    ];
+
+    let index=0;
+
+    const advance=()=>{
+      if(runId!==state.countdownRunId)return;
+
+      const item=sequence[index];
+      showCountdownValue(item.value,!!item.go);
+
+      if(item.go) label.textContent="Find the move";
+      index++;
+
+      state.countdownTimer=setTimeout(()=>{
+        if(runId!==state.countdownRunId)return;
+
+        if(index<sequence.length){
+          advance();
+        }else{
+          overlay.classList.add("fade-out");
+          state.countdownTimer=setTimeout(()=>{
+            if(runId!==state.countdownRunId)return;
+            overlay.classList.add("hidden");
+            overlay.classList.remove("fade-out");
+            state.countdownTimer=null;
+            onComplete();
+          },240);
+        }
+      },item.delay);
+    };
+
+    advance();
+  }
+
   function startTraining(){
     readSettings();
     $("summaryOverlay").classList.add("hidden");
@@ -1505,19 +1675,35 @@ button{touch-action:manipulation}
     state.deck=shuffledIndices();state.currentIndex=-1;
     state.currentLevel=1;state.levelDecks={};state.currentRef=null;state.bestMoveStep=0;
     state.sessionRemaining=state.sessionMs;state.puzzleRemaining=state.puzzleMs;
-    state.lastTick=performance.now();state.locked=false;
+    state.lastTick=0;state.locked=true;
 
     $("score").textContent="0";
     $("pauseBtn").textContent="Pause";
+    $("pauseBtn").disabled=true;
+    $("endBtn").disabled=true;
     updateHighScores();
     renderLives();
-    nextTactic();
+    updateTimers();
+
     cancelAnimationFrame(state.raf);
-    state.raf=requestAnimationFrame(tick);
+
+    runTrainerCountdown(()=>{
+      if(!state.running || state.reviewMode)return;
+
+      state.locked=false;
+      state.lastTick=performance.now();
+      $("pauseBtn").disabled=false;
+      $("endBtn").disabled=false;
+
+      nextTactic();
+      cancelAnimationFrame(state.raf);
+      state.raf=requestAnimationFrame(tick);
+    });
   }
 
   function endSession(reason="Ended"){
     if(!state.running||state.reviewMode)return;
+    cancelTrainerCountdown();
     state.running=false;
     cancelAnimationFrame(state.raf);
 
@@ -1589,6 +1775,7 @@ button{touch-action:manipulation}
   }
 
   function stopAndHome(){
+    cancelTrainerCountdown();
     state.running=false;state.reviewMode=false;state.paused=false;
     cancelAnimationFrame(state.raf);
     $("summaryOverlay").classList.add("hidden");
