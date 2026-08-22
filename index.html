@@ -70,14 +70,39 @@ button{touch-action:manipulation}
 .home-hero p{color:var(--muted);line-height:1.55;margin:12px auto 0;max-width:650px}
 
 .theme-card{max-width:760px;margin:0 auto 18px}
-.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:12px}
-.theme{
-  aspect-ratio:1/1;border-radius:12px;border:2px solid rgba(255,255,255,.1);
-  cursor:pointer;padding:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr
+.themes{
+  display:grid;
+  grid-template-columns:repeat(6,64px);
+  gap:10px;
+  margin-top:12px;
+  justify-content:center;
+  align-items:center;
+  overflow-x:auto;
+  padding:4px 2px 8px;
+  -webkit-overflow-scrolling:touch;
 }
+.theme{
+  width:64px;
+  height:64px;
+  min-width:64px;
+  min-height:64px;
+  border-radius:12px;
+  border:2px solid rgba(255,255,255,.1);
+  cursor:pointer;
+  padding:0;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  -webkit-appearance:none;
+  appearance:none;
+  background:transparent;
+  flex:none;
+}
+.theme span{display:block;min-width:0;min-height:0}
 .theme span:nth-child(1),.theme span:nth-child(4){background:var(--tl)}
 .theme span:nth-child(2),.theme span:nth-child(3){background:var(--td)}
-.theme.active{outline:3px solid #fff}
+.theme.active{outline:3px solid #fff;outline-offset:2px}
 
 .trainers{
   max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px
@@ -374,7 +399,8 @@ button{touch-action:manipulation}
 @media(max-width:520px){
   .topbar{display:block}
   .scorebox{justify-content:flex-start;margin-top:9px}
-  .themes{grid-template-columns:repeat(6,1fr)}
+  .themes{grid-template-columns:repeat(6,48px);gap:7px;justify-content:start}
+  .theme{width:48px;height:48px;min-width:48px;min-height:48px}
   .settings-grid{grid-template-columns:1fr}
   .big-time{font-size:36px}
   .step-btn{min-height:60px}
@@ -403,6 +429,7 @@ button{touch-action:manipulation}
       <div class="scorebox">
         <div class="pill">Hanging Pieces: <span id="homeHighScore">0</span></div>
         <div class="pill">Opponent Scan: <span id="homeOpponentHighScore">0</span></div>
+        <div class="pill">Best Move: <span id="homeBestMoveHighScore">0</span></div>
       </div>
     </div>
 
@@ -442,6 +469,20 @@ button{touch-action:manipulation}
           <span class="mini-pill">High score: <span id="opponentCardHighScore">0</span></span>
         </div>
       </div>
+
+      <div class="card trainer-card" id="bestMoveTrainerCard">
+        <div>
+          <div class="trainer-icon">♛</div>
+          <h3>Best Move</h3>
+          <p>Find the strongest move. Start with Level 1, then move to harder Level 2 positions after every five correct answers.</p>
+        </div>
+        <div class="trainer-meta">
+          <span class="mini-pill">Level 1: 31 puzzles</span>
+          <span class="mini-pill">Level 2: 6 puzzles</span>
+          <span class="mini-pill">3 lives</span>
+          <span class="mini-pill">High score: <span id="bestMoveCardHighScore">0</span></span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -468,7 +509,7 @@ button{touch-action:manipulation}
             <button class="step-btn" type="button" data-target="sessionMinutes" data-delta="0.5" aria-label="Increase exercise duration">+</button>
           </div>
         </div>
-        <div class="field">
+        <div class="field" id="puzzleSecondsField">
           <label for="puzzleSeconds">Position display time (seconds)</label>
           <div class="number-control">
             <button class="step-btn" type="button" data-target="puzzleSeconds" data-delta="-0.5" aria-label="Decrease position display time">−</button>
@@ -517,12 +558,12 @@ button{touch-action:manipulation}
               <div class="small-label">Session</div>
               <div class="big-time" id="sessionTime">3:00</div>
             </div>
-            <div style="text-align:right">
+            <div style="text-align:right" id="positionTimerBox">
               <div class="small-label">This position</div>
               <div class="position-time"><span id="positionTime">5.0</span>s</div>
             </div>
           </div>
-          <div class="progress"><div id="positionBar"></div></div>
+          <div class="progress" id="positionProgress"><div id="positionBar"></div></div>
           <div class="lives" id="lives"></div>
           <div class="turn-indicator" id="turnIndicator">
             <div class="turn-color-box" id="turnColorBox"></div>
@@ -631,7 +672,7 @@ button{touch-action:manipulation}
     {type:"chess-tactic",version:1,fen:"r2qkbnr/ppp1pppp/2n5/3p1b2/3P4/2P5/PPQ1PPPP/RNB1KBNR w - - 0 1",moves:["c2f5"],side:"w"},
     {type:"chess-tactic",version:1,fen:"r3k1nr/pp3ppp/2nbpq2/3p4/2pP1B2/2P1PN2/PP3PPP/RN2KB1R b - - 0 1",moves:["f4d6"],side:"w"},
     {type:"chess-tactic",version:1,fen:"r2qk1nr/pp2bppp/4p3/3p4/1npP1B2/2P1PN2/PP3PPP/RN2KB1R w - - 0 1",moves:["c3b4"],side:"w"},
-    {type:"chess-tactic",version:1,fen:"r2qk2r/pp2bppp/4pn2/2ppn3/2PP4/2N1PN2/PP1B1PPP/R3KB1R b - - 0 1",moves:["d4e5"],side:"w"},
+    {type:"chess-tactic",version:1,fen:"r2qk2r/pp2bppp/4pn2/2ppn3/2PP4/2N1PN2/PP1B1PPP/R3KB1R b - - 0 1",moves:["d4e5","f3e5"],side:"w"},
 
     // Programmatically validated hanging-piece positions
     {type:"chess-tactic",version:1,fen:"r2qkr2/p1p1p3/1p4pn/4b2p/PP1n4/2Nb4/RB3PPP/2Q1K2R w - - 0 1",moves:["c1h6"],side:"w"},
@@ -775,6 +816,68 @@ button{touch-action:manipulation}
     {type:"chess-tactic",version:1,fen:"8/1pP1KP2/8/1P3p2/5P2/8/k7/3r1Q2 b - - 0 1",moves:["d1f1"],side:"b",flip:true}
   ];
 
+
+
+  // BEST MOVE TRAINER
+  // Every five correct answers requests the next level. If that level has not
+  // been loaded yet, the app keeps reshuffling the highest level available.
+  // Level 1 contains simple best-move puzzles plus short forcing sequences.
+  const LEVEL1_PUZZLES=[
+    // Hanging-piece recognition
+
+    {type:"best-move",level:1,kind:"hanging",fen:"K3n3/8/5N2/8/2p5/6k1/p7/8 b - - 0 1",moves:["e8f6"],side:"b",flip:true},
+
+
+    // Programmatically checked mate-in-one positions. Each has one unique mate.
+    {type:"best-move",level:1,kind:"mate",fen:"2R5/8/3p4/1R6/4K3/8/k7/8 w - - 0 1",moves:["c8a8"],side:"w"},
+    {type:"best-move",level:1,kind:"mate",fen:"K1k5/8/8/7P/4r3/8/8/4b3 b - - 0 1",moves:["e4a4"],side:"b",flip:true},
+    {type:"best-move",level:1,kind:"mate",fen:"8/8/1Q6/8/5K1k/8/8/8 w - - 0 1",moves:["b6h6"],side:"w"},
+    {type:"best-move",level:1,kind:"mate",fen:"8/8/2r5/3P4/8/8/K1k5/8 b - - 0 1",moves:["c6a6"],side:"b",flip:true},
+    {type:"best-move",level:1,kind:"mate",fen:"4k3/8/4K3/8/2Q5/8/7N/8 w - - 0 1",moves:["c4c8"],side:"w"},
+    {type:"best-move",level:1,kind:"mate",fen:"1q6/8/8/8/K7/2k5/8/8 b - - 0 1",moves:["b8b4"],side:"b",flip:true},
+    {type:"best-move",level:1,kind:"mate",fen:"8/8/5K2/7k/8/1Q6/8/8 w - - 0 1",moves:["b3h3"],side:"w"},
+    {type:"best-move",level:1,kind:"mate",fen:"3K4/6n1/3k3q/8/8/8/5P2/8 b - - 0 1",moves:["h6h8"],side:"b",flip:true},
+
+    // User-created Level 1 Best Move puzzles
+    {type:"best-move",level:1,kind:"bestmove",fen:"r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w - - 0 1",moves:["f3f7"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"r1bqk1nr/pppp1ppp/2n5/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w - - 0 1",moves:["h5f7"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"rnbqkbnr/pppp1p1p/6p1/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w - - 0 1",moves:["h5e5","f8e7","e5h8"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"r1bqk1nr/p1pp1pp1/1pn4p/2b1p1N1/2B1P3/3P4/PPP2PPP/RNBQK2R w - - 0 1",moves:["g5f7","d8e7","f7h8"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"1r3k2/p4ppp/1p6/q1p5/4Q3/1P6/2P2PPP/4R1K1 b - - 0 1",moves:["e4e7","f8g8","e7e8","b8e8","e1e8"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"r7/p3q3/1p2N1pk/8/8/1P1R4/2P2PPP/1Q4K1 w - - 0 1",moves:["d3h3","e7h4","h3h4"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"r4rk1/pn2qp1p/1p2N1p1/8/3Q3R/1P6/P1P2PPP/R5K1 b - - 0 1",moves:["d4g7"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"r4rk1/pn1q1p1p/1p3Pp1/8/8/1PN1Q3/P1P2PPP/R5K1 w - - 0 1",moves:["e3h6","d7e6","h6g7"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"r1bkqbnr/ppp4p/2n2Pp1/3p2B1/8/2NP4/PPP2PPP/1KR2B2 b - - 0 1",moves:["f6f7","f8e7","f7e8q"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"r1b2k1r/ppp2p1p/2n3p1/8/2B5/2N2Q2/PPP2PPP/1KR5 w - - 0 1",moves:["f3f7"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"rnbqk2r/ppp2ppp/3bpn2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R w - - 0 1",moves:["e4e5","d6e7","e5f6"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"rnbqkbnr/ppppp3/7p/5p2/3P3p/4P3/PPP2PPP/RN1QKBNR w - - 0 1",moves:["d1h5"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"rn1qk1nr/pp3ppp/8/8/1bPPpB2/2N5/PP3PPP/R2QK1NR w - - 0 1",moves:["d1a4","b8c6","d4d5","b4c3","b2c3","d8d7","d5c6"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"1kr4r/ppp2p2/2n2qp1/2N1p2p/1P2P3/2P5/P4PPP/2R2RK1 b - - 0 1",moves:["c5d7","b8a8","d7f6"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"kr5r/ppp2p2/2n3p1/3Np2p/1P2P3/2P5/P4PPP/2R2RK1 w - - 0 1",moves:["d5c7"],side:"w"},
+    {type:"best-move",level:1,kind:"bestmove",fen:"kr5r/1p3p2/5np1/2P1p2p/1P2P3/1R3N2/P4PPP/5RK1 b - - 0 1",moves:["b3a3"],side:"w"},
+
+    // Additional user-created Level 1 Best Move puzzles
+    {type:"best-move",level:1,kind:"bestmove",fen:"1r1k3r/1p1p1p2/6p1/1QP1p2p/1P2P1n1/R4N2/P4PPP/3R2K1 w - - 0 1",moves:["b5d7"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"rnbqk1nr/ppp2ppp/4p3/b2p4/2PP4/PPN5/4PPPP/R1BQKBNR b - - 0 1",moves:["b3b4","a5b6","c4c5"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"rn2kb1r/pp2pppp/3p1n2/2p2b2/2PP1B2/P1N1P2B/1P3P1P/R3KQNq w - - 0 1",moves:["h3g2","h1g2","f1g2"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"k6r/npp3p1/1p1p3p/b1n5/8/2P2PN1/1P4PP/1R3RK1 b - - 0 1",moves:["b2b4","a5b4","c3b4"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"1k5r/1p4p1/1p2B2p/8/8/1PB1nP2/6PP/1R4K1 w - - 0 1",moves:["c3e5","b8a7","b1a1"],side:"w"},
+    {type:"best-move",level:1,kind:"sequence",fen:"6r1/kp4p1/p6p/4B3/8/1P2nP2/6PP/R5K1 b - - 0 1",moves:["e5d4","b7b6","d4e3"],side:"w"}
+  ];
+
+  // BEST MOVE LEVEL 2
+  // Harder forcing lines. All are explicitly Black to move / Black at the bottom.
+  const LEVEL2_PUZZLES=[
+    {type:"best-move",level:2,kind:"sequence",fen:"r2qk2r/p1pp1ppp/bp6/4N2n/4PP2/2N5/PPPP2PP/R1BQK2R w - - 0 1",moves:["d8h4","g2g3","h5g3","h2g3","h4h1"],side:"b",flip:true},
+    {type:"best-move",level:2,kind:"sequence",fen:"R1B2RK1/PPP2nPP/1Q1P4/3q4/3p4/2p2p2/ppb3pp/r4rk1 b - - 0 1",moves:["f7h6","g8h8","d5g8","f8g8","h6f7"],side:"b",flip:true},
+    {type:"best-move",level:2,kind:"sequence",fen:"5K1R/PPP2PPP/8/8/8/2p1bp2/pp4pp/4r1k1 w - - 0 1",moves:["e3c5","f8g8","e1e8"],side:"b",flip:true},
+    {type:"best-move",level:2,kind:"sequence",fen:"4B1KR/PPP3PP/1Q5b/8/4p3/1pp2p2/p1q3rp/4k3 w - - 0 1",moves:["g2g7","g8f8","g7c7","f8g8","c7g7","g8f8","g7b7","f8g8","b7b6"],side:"b",flip:true},
+    {type:"best-move",level:2,kind:"sequence",fen:"1K2B2R/2P4P/1P1r4/8/4b3/1pp2p2/p6p/4k3 w - - 0 1",moves:["d6d8","b8a7","d8a8"],side:"b",flip:true},
+    {type:"best-move",level:2,kind:"sequence",fen:"1KR4R/1PP4P/8/4n3/8/1pp2p2/7p/1r2k2r b - - 0 1",moves:["e5d7","b8a7","b1a1"],side:"b",flip:true}
+  ];
+
+  const LEVEL_PUZZLES={1:LEVEL1_PUZZLES,2:LEVEL2_PUZZLES};
+
   const THEMES=[
     {id:"green",light:"#eeeed2",dark:"#769656"},
     {id:"blue",light:"#dee3e6",dark:"#6b8cae"},
@@ -792,7 +895,8 @@ button{touch-action:manipulation}
     running:false,paused:false,reviewMode:false,reviewQueue:[],
     sessionMs:180000,puzzleMs:5000,sessionRemaining:180000,puzzleRemaining:5000,
     lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w",
-    trainerMode:"hanging"
+    trainerMode:"hanging",
+    currentLevel:1,levelDecks:{},currentRef:null,bestMoveStep:0
   };
 
 
@@ -872,10 +976,14 @@ button{touch-action:manipulation}
 
   function renderBoard(){
     $("board").innerHTML="";
-    const baseFlipped=!!state.current?.flip;
-    // Opponent Scan shows the exact same position from the OTHER player's
-    // point of view, so the board orientation is deliberately reversed.
-    const flipped=state.trainerMode==="opponent" ? !baseFlipped : baseFlipped;
+
+    // Keep orientation consistent in every trainer:
+    // White to move = White at the bottom.
+    // Black to move = Black at the bottom.
+    // This uses the actual intended side rather than relying on a separate
+    // flip flag, so a Black-to-move puzzle can never accidentally appear
+    // from White's side.
+    const flipped=state.intendedSide==="b";
     const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
     const displayFiles=flipped?[...FILES].reverse():FILES;
     ranks.forEach((rank,ri)=>{
@@ -934,35 +1042,100 @@ button{touch-action:manipulation}
     attemptMove(state.selected,sq);
   }
 
+  function applyRecordedMove(move){
+    const m=String(move||"").toLowerCase();
+    const from=m.slice(0,2),to=m.slice(2,4);
+    const promotion=m.length>=5 ? m[4] : "";
+    const movingPiece=state.board[from];
+    if(!movingPiece)return false;
+
+    state.lastMove={from,to};
+
+    if(promotion && movingPiece[1]==="P"){
+      const promotionMap={q:"Q",r:"R",b:"B",n:"N"};
+      state.board[to]=movingPiece[0]+(promotionMap[promotion]||"Q");
+    }else{
+      state.board[to]=movingPiece;
+    }
+
+    delete state.board[from];
+    renderBoard();
+    return true;
+  }
+
+  function opponentSide(side){
+    return side==="w" ? "b" : "w";
+  }
+
+  function continueBestMoveSequence(){
+    const moves=state.current.moves||[];
+
+    if(state.bestMoveStep>=moves.length){
+      correct();
+      return;
+    }
+
+    const reply=moves[state.bestMoveStep];
+    state.locked=true;
+    updateTurnIndicator(opponentSide(state.intendedSide));
+    $("message").textContent="Correct — opponent replies…";
+
+    setTimeout(()=>{
+      if(!applyRecordedMove(reply)){
+        // Never punish Brianna for bad source data.
+        state.locked=false;
+        correct();
+        return;
+      }
+
+      state.bestMoveStep++;
+
+      if(state.bestMoveStep>=moves.length){
+        correct();
+        return;
+      }
+
+      state.locked=false;
+      updateTurnIndicator(state.intendedSide);
+      $("message").textContent=`Level ${state.currentLevel} — your move.`;
+    },420);
+  }
+
   function attemptMove(from,to){
     if(!state.running||state.paused||state.locked)return;
 
-    // For this speed trainer, promotion is automatic.
-    // The player only has to make the move to the promotion square.
-    const fullAnswer=state.current.moves[0].toLowerCase();
-    const answer=fullAnswer.slice(0,4);
-    const promotion=fullAnswer.length>=5 ? fullAnswer[4] : "";
     const attempt=(from+to).toLowerCase();
     state.selected=null;
 
-    if(attempt===answer){
-      state.lastMove={from,to};
+    if(state.trainerMode==="bestmove"){
+      const moves=state.current.moves||[];
+      const expected=String(moves[state.bestMoveStep]||"").toLowerCase();
 
-      if(state.board[from]){
-        const movingPiece=state.board[from];
-
-        if(promotion && movingPiece[1]==="P"){
-          const promotionMap={q:"Q",r:"R",b:"B",n:"N"};
-          const promotedType=promotionMap[promotion] || "Q";
-          state.board[to]=movingPiece[0]+promotedType;
-        }else{
-          state.board[to]=movingPiece;
+      if(expected && expected.slice(0,4)===attempt){
+        if(!applyRecordedMove(expected)){
+          miss("Wrong move");
+          return;
         }
 
-        delete state.board[from];
-      }
+        state.bestMoveStep++;
 
-      renderBoard();
+        if(state.bestMoveStep>=moves.length){
+          correct();
+        }else{
+          continueBestMoveSequence();
+        }
+      }else{
+        miss("Wrong move");
+      }
+      return;
+    }
+
+    // The first two trainers may have multiple explicitly accepted answers.
+    const answers=(state.current.moves||[]).map(m=>m.toLowerCase());
+    const matchingAnswer=answers.find(m=>m.slice(0,4)===attempt);
+
+    if(matchingAnswer){
+      applyRecordedMove(matchingAnswer);
       correct();
     }else{
       miss("Wrong move");
@@ -1030,38 +1203,95 @@ button{touch-action:manipulation}
     return result;
   }
 
+
+  function loadedLevels(){
+    return Object.keys(LEVEL_PUZZLES)
+      .map(Number)
+      .filter(level=>Array.isArray(LEVEL_PUZZLES[level]) && LEVEL_PUZZLES[level].length)
+      .sort((a,b)=>a-b);
+  }
+
+  function levelForScore(){
+    const desired=Math.floor(state.score/5)+1;
+    const levels=loadedLevels();
+    const eligible=levels.filter(level=>level<=desired);
+    return eligible.length ? eligible[eligible.length-1] : levels[0];
+  }
+
+  function nextLevelPuzzleIndex(level){
+    const pool=LEVEL_PUZZLES[level];
+    if(!state.levelDecks[level] || !state.levelDecks[level].length){
+      state.levelDecks[level]=shuffleArray(pool.map((_,i)=>i));
+      if(pool.length>1 && state.currentLevel===level && state.levelDecks[level][0]===state.currentIndex){
+        state.levelDecks[level].push(state.levelDecks[level].shift());
+      }
+    }
+    return state.levelDecks[level].shift();
+  }
+
+  function parseLevelRef(ref){
+    const m=/^L(\d+):(\d+)$/.exec(String(ref));
+    return m ? {level:Number(m[1]),index:Number(m[2])} : null;
+  }
+
   function nextTactic(){
     if(!state.running)return;
     state.locked=false;state.selected=null;state.lastMove=null;
 
-    if(state.reviewMode){
-      if(!state.reviewQueue.length){finishReview();return}
-      state.currentIndex=state.reviewQueue[0];
-    }else{
-      if(!state.deck.length)state.deck=shuffledIndices();
-      let n=state.deck.shift();
-      if(n===state.currentIndex&&TACTICS.length>1&&state.deck.length){
-        state.deck.push(n);n=state.deck.shift()
+    if(state.trainerMode==="bestmove"){
+      if(state.reviewMode){
+        if(!state.reviewQueue.length){finishReview();return}
+        const parsed=parseLevelRef(state.reviewQueue[0]);
+        if(!parsed || !LEVEL_PUZZLES[parsed.level]?.[parsed.index]){state.reviewQueue.shift();nextTactic();return}
+        state.currentLevel=parsed.level;
+        state.currentIndex=parsed.index;
+      }else{
+        state.currentLevel=levelForScore();
+        state.currentIndex=nextLevelPuzzleIndex(state.currentLevel);
       }
-      state.currentIndex=n;
+      state.current=LEVEL_PUZZLES[state.currentLevel][state.currentIndex];
+      state.currentRef=`L${state.currentLevel}:${state.currentIndex}`;
+    }else{
+      if(state.reviewMode){
+        if(!state.reviewQueue.length){finishReview();return}
+        state.currentIndex=state.reviewQueue[0];
+      }else{
+        if(!state.deck.length)state.deck=shuffledIndices();
+        let n=state.deck.shift();
+        if(n===state.currentIndex&&TACTICS.length>1&&state.deck.length){
+          state.deck.push(n);n=state.deck.shift()
+        }
+        state.currentIndex=n;
+      }
+      state.current=TACTICS[state.currentIndex];
+      state.currentRef=state.currentIndex;
     }
 
-    state.current=TACTICS[state.currentIndex];
     state.board=parseFen(state.current.fen);
     state.intendedSide=inferSide(state.current,state.board);
+    state.bestMoveStep=0;
 
-    if(!state.reviewMode)state.puzzleRemaining=state.puzzleMs;
+    if(!state.reviewMode && state.trainerMode!=="bestmove") state.puzzleRemaining=state.puzzleMs;
 
     updateTurnIndicator(state.intendedSide);
 
     if(state.reviewMode){
-      $("reviewMessage").textContent=state.trainerMode==="opponent"
-        ? "Take your time. Find what your opponent can capture, then make their move."
-        : "Take your time and solve it again.";
+      if(state.trainerMode==="opponent"){
+        $("reviewMessage").textContent="Take your time. Find what your opponent can capture, then make their move.";
+      }else if(state.trainerMode==="bestmove"){
+        $("reviewMessage").textContent=`Level ${state.currentLevel}. Take your time and find the best move again.`;
+      }else{
+        $("reviewMessage").textContent="Take your time and solve it again.";
+      }
     }else{
-      $("message").textContent=state.trainerMode==="opponent"
-        ? "What can your opponent capture? Make their move."
-        : "Find the hanging piece and capture it.";
+      if(state.trainerMode==="opponent"){
+        $("message").textContent="What can your opponent capture? Make their move.";
+      }else if(state.trainerMode==="bestmove"){
+        $("message").textContent=`Level ${state.currentLevel} — find the best move. No puzzle clock.`;
+        $("modePill").textContent=`Level ${state.currentLevel}`;
+      }else{
+        $("message").textContent="Find the hanging piece and capture it.";
+      }
     }
     renderBoard();
     updateTimers();
@@ -1093,6 +1323,7 @@ button{touch-action:manipulation}
         state.board=parseFen(state.current.fen);
         state.selected=null;
         state.lastMove=null;
+        state.bestMoveStep=0;
         state.locked=false;
         renderBoard();
       },650);
@@ -1100,7 +1331,8 @@ button{touch-action:manipulation}
     }
 
     state.misses++;
-    if(!state.missedTactics.includes(state.currentIndex))state.missedTactics.push(state.currentIndex);
+    const missRef=state.trainerMode==="bestmove" ? state.currentRef : state.currentIndex;
+    if(!state.missedTactics.includes(missRef))state.missedTactics.push(missRef);
     renderLives();
     $("message").textContent=`${reason}. ${3-state.misses} ${3-state.misses===1?"life":"lives"} left.`;
 
@@ -1151,13 +1383,15 @@ button{touch-action:manipulation}
   function updateTimers(){
     if(state.reviewMode)return;
     $("sessionTime").textContent=formatMs(state.sessionRemaining);
-    $("positionTime").textContent=Math.max(0,state.puzzleRemaining/1000).toFixed(1);
-    $("positionBar").style.transform=`scaleX(${Math.max(0,Math.min(1,state.puzzleRemaining/state.puzzleMs))})`;
+    if(state.trainerMode!=="bestmove"){
+      $("positionTime").textContent=Math.max(0,state.puzzleRemaining/1000).toFixed(1);
+      $("positionBar").style.transform=`scaleX(${Math.max(0,Math.min(1,state.puzzleRemaining/state.puzzleMs))})`;
+    }
   }
 
   function tick(now){
     if(!state.running)return;
-    if(state.reviewMode)return; // REVIEW MODE HAS NO TIMER AT ALL
+    if(state.reviewMode)return;
 
     if(!state.lastTick)state.lastTick=now;
     const dt=now-state.lastTick;
@@ -1165,7 +1399,6 @@ button{touch-action:manipulation}
 
     if(!state.paused&&!state.locked){
       state.sessionRemaining-=dt;
-      state.puzzleRemaining-=dt;
 
       if(state.sessionRemaining<=0){
         updateTimers();
@@ -1173,10 +1406,14 @@ button{touch-action:manipulation}
         return;
       }
 
-      if(state.puzzleRemaining<=0){
-        state.puzzleRemaining=0;
-        updateTimers();
-        miss("Time ran out");
+      // Best Move intentionally has NO per-puzzle timeout.
+      if(state.trainerMode!=="bestmove"){
+        state.puzzleRemaining-=dt;
+        if(state.puzzleRemaining<=0){
+          state.puzzleRemaining=0;
+          updateTimers();
+          miss("Time ran out");
+        }
       }
       updateTimers();
     }
@@ -1184,17 +1421,21 @@ button{touch-action:manipulation}
   }
 
   function trainerStoragePrefix(){
-    return state.trainerMode==="opponent" ? "chessTrainer.opponent" : "chessTrainer.hanging";
+    if(state.trainerMode==="opponent") return "chessTrainer.opponent";
+    if(state.trainerMode==="bestmove") return "chessTrainer.bestmove";
+    return "chessTrainer.hanging";
   }
 
   function trainerName(){
-    return state.trainerMode==="opponent" ? "Opponent Scan" : "Hanging Pieces";
+    if(state.trainerMode==="opponent") return "Opponent Scan";
+    if(state.trainerMode==="bestmove") return "Best Move";
+    return "Hanging Pieces";
   }
 
   function trainerInstruction(){
-    return state.trainerMode==="opponent"
-      ? "What can your opponent capture? Make their move."
-      : "Find the hanging piece and capture it.";
+    if(state.trainerMode==="opponent") return "What can your opponent capture? Make their move.";
+    if(state.trainerMode==="bestmove") return "Find the best move.";
+    return "Find the hanging piece and capture it.";
   }
 
   function loadTrainerSettings(){
@@ -1205,28 +1446,41 @@ button{touch-action:manipulation}
 
   function readSettings(){
     const mins=Math.max(.5,Math.min(30,parseFloat($("sessionMinutes").value)||3));
-    const secs=Math.max(1,Math.min(15,parseFloat($("puzzleSeconds").value)||5));
     $("sessionMinutes").value=mins;
-    $("puzzleSeconds").value=secs;
     state.sessionMs=mins*60000;
-    state.puzzleMs=secs*1000;
     const prefix=trainerStoragePrefix();
     localStorage.setItem(`${prefix}.sessionMinutes`,mins);
-    localStorage.setItem(`${prefix}.puzzleSeconds`,secs);
+
+    if(state.trainerMode!=="bestmove"){
+      const secs=Math.max(1,Math.min(15,parseFloat($("puzzleSeconds").value)||5));
+      $("puzzleSeconds").value=secs;
+      state.puzzleMs=secs*1000;
+      localStorage.setItem(`${prefix}.puzzleSeconds`,secs);
+    }
   }
 
   function openTrainerSettings(mode){
     state.trainerMode=mode;
     loadTrainerSettings();
     const opponent=mode==="opponent";
-    $("settingsHeading").textContent=opponent?"Opponent Scan":"Hanging Pieces";
+    const bestmove=mode==="bestmove";
+
+    $("settingsHeading").textContent=opponent?"Opponent Scan":bestmove?"Best Move":"Hanging Pieces";
     $("settingsSubheading").textContent=opponent
       ? "Train yourself to see the board through your opponent's eyes."
-      : "Choose how fast and how long the drill should run.";
+      : bestmove
+        ? "Find the strongest move and climb through increasingly difficult levels."
+        : "Choose how fast and how long the drill should run.";
+
+    $("puzzleSecondsField").classList.toggle("hidden",bestmove);
+
     $("settingsRulebox").innerHTML=opponent
       ? 'The board is reversed from the first trainer. <strong>The side at the top is the opponent.</strong> Find the hanging piece they can take and make their move. A wrong move or unanswered position costs one life. Three misses ends the session. Review has no timer.'
-      : 'During the exercise, a wrong move or unanswered position costs one life. Three misses ends the session. Afterward, <strong>Review Mistakes has no timer at all</strong>, so you can stop and explain each position for as long as you want.';
-    $("beginTrainerBtn").textContent=opponent?"Start Opponent Scan":"Start Hanging Pieces";
+      : bestmove
+        ? 'There is <strong>no timer on an individual puzzle</strong>. Only the overall exercise clock runs. Three wrong moves ends the session. Every <strong>5 correct answers</strong> advances to the next loaded level. For testing, if the next level has not been added yet, Level 1 simply reshuffles and continues.'
+        : 'During the exercise, a wrong move or unanswered position costs one life. Three misses ends the session. Afterward, <strong>Review Mistakes has no timer at all</strong>, so you can stop and explain each position for as long as you want.';
+
+    $("beginTrainerBtn").textContent=opponent?"Start Opponent Scan":bestmove?"Start Best Move":"Start Hanging Pieces";
     showView("settingsView");
   }
 
@@ -1237,13 +1491,19 @@ button{touch-action:manipulation}
     $("trainingInfo").classList.remove("hidden");
     $("reviewInfo").classList.add("hidden");
     const opponent=state.trainerMode==="opponent";
-    $("trainerHeading").textContent=opponent?"Opponent Scan":"Hanging Pieces";
-    $("trainerSubheading").textContent=opponent?"See it through their eyes.":"See it. Take it.";
-    $("modePill").textContent="Training";
+    const bestmove=state.trainerMode==="bestmove";
+    $("trainerHeading").textContent=opponent?"Opponent Scan":bestmove?"Best Move":"Hanging Pieces";
+    $("trainerSubheading").textContent=opponent?"See it through their eyes.":bestmove?"Find the strongest move and level up.":"See it. Take it.";
+    $("modePill").textContent=bestmove?"Level 1":"Training";
+
+    // Best Move has no individual-puzzle timer UI.
+    $("positionTimerBox").classList.toggle("hidden",bestmove);
+    $("positionProgress").classList.toggle("hidden",bestmove);
 
     state.score=0;state.misses=0;state.missedTactics=[];
     state.running=true;state.paused=false;state.reviewMode=false;
     state.deck=shuffledIndices();state.currentIndex=-1;
+    state.currentLevel=1;state.levelDecks={};state.currentRef=null;state.bestMoveStep=0;
     state.sessionRemaining=state.sessionMs;state.puzzleRemaining=state.puzzleMs;
     state.lastTick=performance.now();state.locked=false;
 
@@ -1286,10 +1546,12 @@ button{touch-action:manipulation}
     showView("trainerView");
     $("trainingInfo").classList.add("hidden");
     $("reviewInfo").classList.remove("hidden");
-    $("trainerHeading").textContent=state.trainerMode==="opponent"?"Review Opponent Scan":"Review Mistakes";
+    $("trainerHeading").textContent=state.trainerMode==="opponent"?"Review Opponent Scan":state.trainerMode==="bestmove"?"Review Best Move":"Review Mistakes";
     $("trainerSubheading").textContent=state.trainerMode==="opponent"
       ? "No clock. Look through the opponent's eyes."
-      : "No clock. Talk through every position.";
+      : state.trainerMode==="bestmove"
+        ? "No clock. Work through the missed best moves together."
+        : "No clock. Talk through every position.";
     $("modePill").textContent="Review";
 
     state.reviewMode=true;
@@ -1358,11 +1620,14 @@ button{touch-action:manipulation}
   function updateHighScores(){
     const hanging=localStorage.getItem("chessTrainer.hanging.highScore")||"0";
     const opponent=localStorage.getItem("chessTrainer.opponent.highScore")||"0";
+    const bestmove=localStorage.getItem("chessTrainer.bestmove.highScore")||"0";
     $("homeHighScore").textContent=hanging;
     $("homeOpponentHighScore").textContent=opponent;
+    $("homeBestMoveHighScore").textContent=bestmove;
     if($("hangingCardHighScore")) $("hangingCardHighScore").textContent=hanging;
     if($("opponentCardHighScore")) $("opponentCardHighScore").textContent=opponent;
-    $("highScore").textContent=state.trainerMode==="opponent"?opponent:hanging;
+    if($("bestMoveCardHighScore")) $("bestMoveCardHighScore").textContent=bestmove;
+    $("highScore").textContent=state.trainerMode==="opponent"?opponent:state.trainerMode==="bestmove"?bestmove:hanging;
   }
 
   function loadPrefs(){
@@ -1408,6 +1673,7 @@ button{touch-action:manipulation}
 
   $("hangingTrainerCard").addEventListener("click",()=>openTrainerSettings("hanging"));
   $("opponentTrainerCard").addEventListener("click",()=>openTrainerSettings("opponent"));
+  $("bestMoveTrainerCard").addEventListener("click",()=>openTrainerSettings("bestmove"));
   $("settingsHomeBtn").addEventListener("click",()=>showView("homeView"));
   $("beginTrainerBtn").addEventListener("click",startTraining);
   $("pauseBtn").addEventListener("click",pauseToggle);
