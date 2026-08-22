@@ -968,6 +968,7 @@ button{touch-action:manipulation}
     lastTick:0,raf:null,locked:false,lastMove:null,intendedSide:"w",
     trainerMode:"hanging",
     currentLevel:1,levelDecks:{},currentRef:null,bestMoveStep:0,
+    bestMoveSeenFens:{},
     countdownTimer:null,countdownRunId:0
   };
 
@@ -1305,21 +1306,55 @@ button{touch-action:manipulation}
   }
 
   function levelForScore(){
-    const desired=Math.floor(state.score/5)+1;
-    const levels=loadedLevels();
-    const eligible=levels.filter(level=>level<=desired);
-    return eligible.length ? eligible[eligible.length-1] : levels[0];
+    // Temporary progression while the higher-level library is still small:
+    // first five correct answers come from Level 1;
+    // after that, use every remaining unseen Best Move puzzle.
+    return state.score<5 ? 1 : 2;
   }
 
-  function nextLevelPuzzleIndex(level){
-    const pool=LEVEL_PUZZLES[level];
-    if(!state.levelDecks[level] || !state.levelDecks[level].length){
-      state.levelDecks[level]=shuffleArray(pool.map((_,i)=>i));
-      if(pool.length>1 && state.currentLevel===level && state.levelDecks[level][0]===state.currentIndex){
-        state.levelDecks[level].push(state.levelDecks[level].shift());
-      }
+  function unseenBestMoveRefs(levels){
+    const refs=[];
+
+    levels.forEach(level=>{
+      const pool=LEVEL_PUZZLES[level]||[];
+
+      pool.forEach((puzzle,index)=>{
+        if(!state.bestMoveSeenFens[puzzle.fen]){
+          refs.push({level,index});
+        }
+      });
+    });
+
+    return refs;
+  }
+
+  function nextBestMoveRef(){
+    const levels=loadedLevels();
+    if(!levels.length)return null;
+
+    let refs;
+
+    if(state.score<5){
+      // Opening stage: unseen Level 1 puzzles only.
+      refs=unseenBestMoveRefs([1]);
+
+      // Defensive fallback if Level 1 is ever too small.
+      if(!refs.length) refs=unseenBestMoveRefs(levels);
+    }else{
+      // After five correct answers, mix ALL remaining unseen puzzles
+      // from every loaded level. Nothing is recycled within the session.
+      refs=unseenBestMoveRefs(levels);
     }
-    return state.levelDecks[level].shift();
+
+    if(!refs.length)return null;
+
+    const chosen=refs[Math.floor(Math.random()*refs.length)];
+    const puzzle=LEVEL_PUZZLES[chosen.level][chosen.index];
+
+    // Mark as seen as soon as it appears, whether it is solved or missed.
+    state.bestMoveSeenFens[puzzle.fen]=true;
+
+    return chosen;
   }
 
   function parseLevelRef(ref){
@@ -1339,8 +1374,17 @@ button{touch-action:manipulation}
         state.currentLevel=parsed.level;
         state.currentIndex=parsed.index;
       }else{
-        state.currentLevel=levelForScore();
-        state.currentIndex=nextLevelPuzzleIndex(state.currentLevel);
+        const chosen=nextBestMoveRef();
+
+        // A long session can eventually use every available Best Move
+        // puzzle. End cleanly instead of repeating one.
+        if(!chosen){
+          endSession("All puzzles seen");
+          return;
+        }
+
+        state.currentLevel=chosen.level;
+        state.currentIndex=chosen.index;
       }
       state.current=LEVEL_PUZZLES[state.currentLevel][state.currentIndex];
       state.currentRef=`L${state.currentLevel}:${state.currentIndex}`;
@@ -1380,8 +1424,11 @@ button{touch-action:manipulation}
       if(state.trainerMode==="opponent"){
         $("message").textContent="What can your opponent capture? Make their move.";
       }else if(state.trainerMode==="bestmove"){
-        $("message").textContent=`Level ${state.currentLevel} — find the best move. No puzzle clock.`;
-        $("modePill").textContent=`Level ${state.currentLevel}`;
+        const mixed=state.score>=5;
+        $("message").textContent=mixed
+          ? "Mixed pool — find the best move. No puzzle clock."
+          : "Level 1 — find the best move. No puzzle clock.";
+        $("modePill").textContent=mixed ? "Mixed" : "Level 1";
       }else{
         $("message").textContent="Find the hanging piece and capture it.";
       }
@@ -1674,6 +1721,7 @@ button{touch-action:manipulation}
     state.running=true;state.paused=false;state.reviewMode=false;
     state.deck=shuffledIndices();state.currentIndex=-1;
     state.currentLevel=1;state.levelDecks={};state.currentRef=null;state.bestMoveStep=0;
+    state.bestMoveSeenFens={};
     state.sessionRemaining=state.sessionMs;state.puzzleRemaining=state.puzzleMs;
     state.lastTick=0;state.locked=true;
 
@@ -1717,7 +1765,11 @@ button{touch-action:manipulation}
     $("finalMisses").textContent=state.misses;
     const attempts=state.score+state.misses;
     $("finalAccuracy").textContent=attempts?Math.round(state.score/attempts*100)+"%":"0%";
-    $("summaryTitle").textContent=reason==="Time"?"Time!":reason==="Three misses"?"Three misses":"Session ended";
+    $("summaryTitle").textContent=
+      reason==="Time" ? "Time!" :
+      reason==="Three misses" ? "Three misses" :
+      reason==="All puzzles seen" ? "Every puzzle completed!" :
+      "Session ended";
     $("summaryMessage").textContent=state.missedTactics.length
       ? `${state.missedTactics.length} missed position${state.missedTactics.length===1?" is":"s are"} ready to review with no timer.`
       : "Excellent — there are no missed positions to review.";
